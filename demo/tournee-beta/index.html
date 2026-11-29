@@ -684,7 +684,7 @@ dialog.mapd.nuit{background:#131a24}
       <div class="gvx"><button class="pill soft" type="button" id="gEcoute">Écouter</button><button class="link" type="button" id="gOubli" hidden>Retirer la voix téléchargée</button></div>
       <p class="hint" id="gVInfo"></p>
       <p class="gl" id="gL3">Vue de la carte</p>
-      <div class="seg" data-g="vue" role="group" aria-labelledby="gL3"><button type="button" data-v="relief">Inclinée</button><button type="button" data-v="plat">À plat</button></div>
+      <div class="seg" data-g="vue" role="group" aria-labelledby="gL3"><button type="button" data-v="relief">Inclinée</button><button type="button" data-v="proche">Inclinée proche</button><button type="button" data-v="plat">À plat</button></div>
       <p class="gl" id="gL4">Nom du patient pendant le guidage</p>
       <div class="seg" data-g="nom" role="group" aria-labelledby="gL4"><button type="button" data-v="complet">Complet</button><button type="button" data-v="init">Initiales</button><button type="button" data-v="masque">Masqué</button></div>
       <label class="sw">Bâtiments en 3D <input type="checkbox" data-g="bat"></label>
@@ -715,7 +715,7 @@ dialog.mapd.nuit{background:#131a24}
       <p class="hint" id="sigMsg">N'indiquez aucun nom de patient. La version de l'appli et le type d'appareil sont joints au message.</p>
     </div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver">Domicile bêta · version 1.10.0</p>
+    <p class="ver">Domicile bêta · version 1.11.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -2445,7 +2445,7 @@ dialog.mapd.nuit{background:#131a24}
     else n.off=0;
     navGlide(at,brg);
     if(on)map.getSource('fait').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:n.c.slice(0,q.i+1).concat([q.pt])}});
-    if(n.follow)map.easeTo({center:at,bearing:G.nord?0:brg,pitch:G.vue==='plat'?0:68,zoom:(p.spd>22?15.800:p.spd>12?16.500:17.200)+(n.dn<130?.500:0)-(G.vue==='plat'?.700:0),padding:{top:Math.round(innerHeight*(G.vue==='plat'?(G.nord?.150:.340):.480)),bottom:navPays()?24:120,left:navPays()?320:0,right:0},duration:1000,easing:function(t){return t}});
+    if(n.follow)map.easeTo({center:at,bearing:G.nord?0:brg,pitch:G.vue==='plat'?0:G.vue==='proche'?72:68,zoom:(p.spd>22?15.800:p.spd>12?16.500:17.200)+(n.dn<130?.500:0)-(G.vue==='plat'?.700:0)+(G.vue==='proche'?1.300:0),padding:{top:Math.round(innerHeight*(G.vue==='plat'?(G.nord?.150:.340):G.vue==='proche'?.560:.480)),bottom:navPays()?24:120,left:navPays()?320:0,right:0},duration:1000,easing:function(t){return t}});
     if(rest<30&&q.d<60)return navArrive();
     if(q.d>60&&n.busy)return;
     var i,k=n.st.length-1;
