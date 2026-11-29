@@ -201,7 +201,7 @@ input,select{width:100%;min-height:50px;padding:0 16px;border-radius:16px;border
     if(!map){
       map=new mapkit.Map('map',{
         center:coord(d),showsCompass:mapkit.FeatureVisibility.Hidden,showsZoomControl:false,showsMapTypeControl:false,
-        showsScale:mapkit.FeatureVisibility.Hidden,isRotationEnabled:true,showsPointsOfInterest:false,
+        showsScale:mapkit.FeatureVisibility.Hidden,isRotationEnabled:true,showsPointsOfInterest:false,mapType:mapkit.Map.MapTypes.MutedStandard,
         colorScheme:sombre?mapkit.Map.ColorSchemes.Dark:mapkit.Map.ColorSchemes.Light
       });
       map.addEventListener('scroll-start',function(){if(nav&&nav.ready&&!nav.drag){nav.follow=false;$('bRe').hidden=false}});
@@ -224,9 +224,11 @@ input,select{width:100%;min-height:50px;padding:0 16px;border-radius:16px;border
       if(err||!data||!data.routes||!data.routes.length){msg('Apple n\'a pas trouvé d\'itinéraire. '+(err&&err.message||''));return}
       msg('');
       var r=data.routes[0];
-      if(nav.line)map.removeOverlay(nav.line);
+      if(nav.line)map.removeOverlays(nav.line);
+      /* même tracé que la carte actuelle : bleu #2f6fed bordé de #173f9e */
+      var bord=new mapkit.PolylineOverlay(r.polyline.points,{style:new mapkit.Style({lineWidth:13,strokeColor:'#173f9e',lineCap:'round',lineJoin:'round'})});
       r.polyline.style=new mapkit.Style({lineWidth:9,strokeColor:'#2f6fed',lineCap:'round',lineJoin:'round'});
-      map.addOverlay(r.polyline);nav.line=r.polyline;
+      map.addOverlays([bord,r.polyline]);nav.line=[bord,r.polyline];
       /* points du tracé et fin de chaque étape */
       var pts=[],ends=[];
       r.steps.forEach(function(s){(s.path||[]).forEach(function(seg){seg.forEach(function(c){var q={lat:c.latitude,lon:c.longitude},l=pts[pts.length-1];if(!l||l.lat!==q.lat||l.lon!==q.lon)pts.push(q)})});ends.push(pts.length-1)});
@@ -301,7 +303,7 @@ input,select{width:100%;min-height:50px;padding:0 16px;border-radius:16px;border
     simStop();if(wid!=null&&navigator.geolocation)navigator.geolocation.clearWatch(wid);wid=null;
     if(window.speechSynthesis)speechSynthesis.cancel();
     if(wake){wake.release().catch(function(){});wake=null}
-    if(map){if(nav&&nav.line)map.removeOverlay(nav.line);if(me){map.removeAnnotation(me);me=null}}
+    if(map){if(nav&&nav.line)map.removeOverlays(nav.line);if(me){map.removeAnnotation(me);me=null}}
     nav=null;msg('');$('bRe').hidden=true;
     $('nav').classList.remove('on');$('setup').hidden=false;
   }
