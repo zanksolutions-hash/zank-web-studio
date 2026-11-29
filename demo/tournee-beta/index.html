@@ -330,6 +330,7 @@ dialog.mapd:not([open]){display:none}
 .navside svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .navside #navRe{background:#2f6fed;color:#fff}
 .navside #navV[aria-pressed="false"]{color:var(--muted)}
+.navside #navVue b{font:700 15px/1 inherit;font-family:inherit;letter-spacing:.01em}
 .navsp{position:absolute;left:12px;bottom:calc(140px + env(safe-area-inset-bottom));z-index:3;width:58px;height:58px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(0,0,0,.2);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .navsp b{font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
 .navsp small{font-size:10px;color:var(--muted);margin-top:2px}
@@ -739,7 +740,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver">Domicile bêta · version 1.12.0</p>
+    <p class="ver">Domicile bêta · version 1.13.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -791,6 +792,7 @@ dialog.mapd.nuit{background:#131a24}
     </div>
     <div class="navsp" id="navSp" aria-label="Vitesse" hidden><b></b><small>km/h</small></div>
     <div class="navside" id="navSide" hidden>
+      <button type="button" id="navVue" aria-label="Changer la vue"><b>3D</b></button>
       <button type="button" id="navV"></button>
       <button type="button" id="navOv" aria-label="Voir tout le trajet"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.500"/><circle cx="18" cy="6" r="2.500"/><path d="M8.500 18H14a3.500 3.500 0 0 0 0-7h-4a3.500 3.500 0 0 1 0-7h5.500"/></svg></button>
       <button type="button" id="navRe" aria-label="Recentrer sur ma position" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l6.500 16-6.500-3.800-6.500 3.800z"/></svg></button>
@@ -2114,7 +2116,9 @@ dialog.mapd.nuit{background:#131a24}
   /* réglages du guidage : propres à l'appareil, non synchronisés */
   var GK='domicile-beta-guidage',G={vx:'auto',nuit:'auto',voix:'tout',vue:'relief',nom:'complet',bat:true,nord:false,suite:false,vit:true,plein:true,eveil:true},mapDk=false;
   try{var g0=JSON.parse(localStorage.getItem(GK)||'null');if(g0)Object.keys(G).forEach(function(k){if(typeof g0[k]===typeof G[k])G[k]=g0[k]});else if(localStorage.getItem('domicile-beta-voix')==='0')G.voix='non'}catch(e){}
-  function gSave(){try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}gShow()}
+  function gSave(){try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}gShow();navVueShow()}
+  var VUES=['relief','proche','plat'];
+  function navVueShow(){var L={relief:['3D','inclinée'],proche:['3D+','inclinée proche'],plat:['2D','à plat']},b=$('navVue'),v=L[G.vue]||L.relief;if(!b)return;b.firstChild.textContent=v[0];b.setAttribute('aria-label','Vue '+v[1]+'. Changer la vue')}
   function gShow(){
     document.querySelectorAll('#gPanel [data-g]').forEach(function(e){
       if(e.type==='checkbox')e.checked=!!G[e.dataset.g];
@@ -2537,6 +2541,11 @@ dialog.mapd.nuit{background:#131a24}
     var B=new maplibregl.LngLatBounds();n.c.forEach(function(x){B.extend(x)});
     n.follow=false;$('navRe').hidden=false;
     map.setPadding({top:0,bottom:0,left:0,right:0});map.fitBounds(B,{padding:navPays()?{top:30,bottom:30,left:350,right:100}:{top:170,bottom:210,left:50,right:70},pitch:0,bearing:0,duration:600});
+  });
+  navVueShow();
+  $('navVue').addEventListener('click',function(){
+    G.vue=VUES[(VUES.indexOf(G.vue)+1)%VUES.length];gSave();
+    if(nav&&!nav.done){navPoi(false);nav.follow=true;$('navRe').hidden=true;if(nav.last)navFix(nav.last)}
   });
   $('navV').addEventListener('click',function(){
     var on=!voixOn();G.voix=on?'tout':'non';gSave();
