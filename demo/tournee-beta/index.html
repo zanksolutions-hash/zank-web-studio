@@ -449,6 +449,10 @@ dialog.mapd.nuit{background:#131a24}
 .addbar #addSel{margin:0;transition:box-shadow .2s}
 .addbar.stuck:before{content:"";position:absolute;z-index:-1;left:-18px;right:-18px;top:calc(-16px - env(safe-area-inset-top));bottom:-18px;background:linear-gradient(#f4f4f2 calc(100% - 18px),rgba(244,244,242,0));pointer-events:none}
 .addbar.stuck #addSel:not(:disabled){box-shadow:0 8px 22px rgba(0,0,0,.18)}
+/* bêta : choix de la voix du guidage */
+#gVx{margin-top:4px}
+.gvx{display:flex;align-items:center;gap:12px;margin-top:10px}
+.gvx .link{margin:0;padding:10px 4px}
 </style>
 </head>
 <body class="locked">
@@ -673,8 +677,12 @@ dialog.mapd.nuit{background:#131a24}
       <p class="f">Guidage</p>
       <p class="gl" id="gL1">Carte de jour ou de nuit</p>
       <div class="seg" data-g="nuit" role="group" aria-labelledby="gL1"><button type="button" data-v="auto">Automatique</button><button type="button" data-v="clair">Jour</button><button type="button" data-v="sombre">Nuit</button></div>
-      <p class="gl" id="gL2">Voix</p>
+      <p class="gl" id="gL2">Annonces vocales</p>
       <div class="seg" data-g="voix" role="group" aria-labelledby="gL2"><button type="button" data-v="tout">Toutes les consignes</button><button type="button" data-v="proche">Au virage seulement</button><button type="button" data-v="non">Coupée</button></div>
+      <p class="gl" id="gL5">Voix du guidage</p>
+      <select id="gVx" aria-labelledby="gL5"></select>
+      <div class="gvx"><button class="pill soft" type="button" id="gEcoute">Écouter</button><button class="link" type="button" id="gOubli" hidden>Retirer la voix téléchargée</button></div>
+      <p class="hint" id="gVInfo"></p>
       <p class="gl" id="gL3">Vue de la carte</p>
       <div class="seg" data-g="vue" role="group" aria-labelledby="gL3"><button type="button" data-v="relief">Inclinée</button><button type="button" data-v="plat">À plat</button></div>
       <p class="gl" id="gL4">Nom du patient pendant le guidage</p>
@@ -707,7 +715,7 @@ dialog.mapd.nuit{background:#131a24}
       <p class="hint" id="sigMsg">N'indiquez aucun nom de patient. La version de l'appli et le type d'appareil sont joints au message.</p>
     </div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver">Domicile bêta · version 1.9.3</p>
+    <p class="ver">Domicile bêta · version 1.10.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -2079,7 +2087,7 @@ dialog.mapd.nuit{background:#131a24}
     }
   }
   /* réglages du guidage : propres à l'appareil, non synchronisés */
-  var GK='domicile-beta-guidage',G={nuit:'auto',voix:'tout',vue:'relief',nom:'complet',bat:true,nord:false,suite:false,vit:true,plein:true,eveil:true},mapDk=false;
+  var GK='domicile-beta-guidage',G={vx:'auto',nuit:'auto',voix:'tout',vue:'relief',nom:'complet',bat:true,nord:false,suite:false,vit:true,plein:true,eveil:true},mapDk=false;
   try{var g0=JSON.parse(localStorage.getItem(GK)||'null');if(g0)Object.keys(G).forEach(function(k){if(typeof g0[k]===typeof G[k])G[k]=g0[k]});else if(localStorage.getItem('domicile-beta-voix')==='0')G.voix='non'}catch(e){}
   function gSave(){try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}gShow()}
   function gShow(){
@@ -2175,13 +2183,144 @@ dialog.mapd.nuit{background:#131a24}
     if(G.nom==='init')return p.name.split(/[\s-]+/).filter(Boolean).map(function(w){return w.charAt(0).toUpperCase()+'.'}).join(' ');
     return p.name;
   }
-  function dire(t){
-    if(!voixOn()||!window.speechSynthesis)return;
-    try{var u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+  /* ---------- voix : celle du téléphone (la plus naturelle trouvée) ou une voix Piper calculée sur l'appareil (voix.js) ---------- */
+  var VXN={siwis:'Naturelle · Siwis (femme)',tom:'Naturelle · Tom (homme)'};
+  var VX={w:null,id:null,ok:false,p:null,pid:null,q:0,cb:{},memo:{},ordre:[],audio:null,tour:0,prog:null};
+  function vxNat(){return !!VXN[G.vx]}
+  function vSys(){try{return window.speechSynthesis?speechSynthesis.getVoices().filter(function(v){return/^fr/i.test(v.lang)}):[]}catch(e){return[]}}
+  function vScore(v){var n=v.name+' '+v.voiceURI;return(/premium/i.test(n)?50:/enhanced|amélior/i.test(n)?40:/natural|neural/i.test(n)?35:/online|google/i.test(n)?25:0)+(/fr[-_]BE/i.test(v.lang)?4:/fr[-_]FR/i.test(v.lang)?3:0)+(v.localService?1:0)}
+  function vPick(){
+    var l=vSys();
+    if(/^sys:/.test(G.vx)){var u=G.vx.slice(4),f=l.find(function(v){return v.voiceURI===u});if(f)return f}
+    return l.sort(function(a,b){return vScore(b)-vScore(a)})[0]||null;
   }
+  /* texte prononcé : ordinaux en toutes lettres, abréviations de rues développées */
+  var ORD=['','première','deuxième','troisième','quatrième','cinquième','sixième','septième','huitième','neuvième'];
+  function parle(t){
+    return String(t).replace(/\b(\d)(re|e)\b/g,function(a,n){return ORD[+n]||a})
+      .replace(/\bSte-/g,'Sainte-').replace(/\bSt-/g,'Saint-')
+      .replace(/\bChée(?=\s|$)/g,'Chaussée').replace(/\bAv\.\s*/g,'Avenue ').replace(/\bBd\.?(?=\s)/g,'Boulevard').replace(/\bPl\.\s*/g,'Place ')
+      .replace(/\b([NARE])(\d+)\b/g,'$1 $2');
+  }
+  function bas(t){return t.charAt(0).toLowerCase()+t.slice(1)}
+  function vSysDire(t){
+    if(!window.speechSynthesis)return;
+    try{
+      var u=new SpeechSynthesisUtterance(t),v=vPick();
+      u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=1;u.pitch=1;
+      VX.u=u;/* garder une référence : sinon certains navigateurs coupent la phrase en cours */
+      if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(function(){try{speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){}},80)}
+      else{speechSynthesis.resume();speechSynthesis.speak(u)}
+    }catch(e){}
+  }
+  function vxPost(m){return new Promise(function(ok,ko){var q=++VX.q;m.q=q;VX.cb[q]={ok:ok,ko:ko};VX.w.postMessage(m)})}
+  function vxFail(msg){Object.keys(VX.cb).forEach(function(q){VX.cb[q].ko(new Error(msg))});VX.cb={};VX.w=null;VX.ok=false;VX.p=null;VX.id=null}
+  function vxInit(prog){
+    if(prog)VX.prog=prog;
+    if(!window.Worker||!window.caches||!window.WebAssembly)return Promise.reject(new Error('Voix naturelle non disponible sur ce navigateur'));
+    if(VX.ok&&VX.id===G.vx)return Promise.resolve();
+    if(VX.p&&VX.pid===G.vx)return VX.p;
+    if(!VX.w){
+      try{VX.w=new Worker('voix.js',{type:'module'})}catch(e){return Promise.reject(e)}
+      VX.w.onmessage=function(e){var m=e.data;if(m.t==='prog'){if(VX.prog)VX.prog(m);return}var c=VX.cb[m.q];if(!c)return;delete VX.cb[m.q];if(m.t==='err')c.ko(new Error(m.msg));else c.ok(m)};
+      VX.w.onerror=function(e){if(e&&e.preventDefault)e.preventDefault();vxFail('Voix naturelle indisponible (pas de réseau ?)')};
+    }
+    VX.pid=G.vx;VX.ok=false;
+    return VX.p=vxPost({t:'init',id:G.vx}).then(function(){VX.ok=true;VX.id=VX.pid;VX.p=null},function(e){VX.p=null;throw e});
+  }
+  function wav(f,r){
+    var n=f.length,b=new ArrayBuffer(44+n*2),d=new DataView(b),i,pk=0;
+    function s(o,x){for(var j=0;j<x.length;j++)d.setUint8(o+j,x.charCodeAt(j))}
+    for(i=0;i<n;i++)pk=Math.max(pk,Math.abs(f[i]));
+    var g=pk>0?Math.min(4,.92/pk):1;/* volume ramené au maximum, pour couvrir le bruit de la voiture */
+    s(0,'RIFF');d.setUint32(4,36+n*2,true);s(8,'WAVE');s(12,'fmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);
+    d.setUint32(24,r,true);d.setUint32(28,r*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);s(36,'data');d.setUint32(40,n*2,true);
+    for(i=0;i<n;i++){var v=Math.max(-1,Math.min(1,f[i]*g));d.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
+    return new Blob([b],{type:'audio/wav'});
+  }
+  function vxSon(t){
+    var k=G.vx+'|'+t;if(VX.memo[k])return VX.memo[k];
+    var p=vxInit().then(function(){return vxPost({t:'dire',text:t})}).then(function(m){return URL.createObjectURL(wav(m.pcm,m.rate))});
+    VX.memo[k]=p;VX.ordre.push(k);
+    p.catch(function(){if(VX.memo[k]===p)delete VX.memo[k]});
+    if(VX.ordre.length>40){var o=VX.ordre.shift(),po=VX.memo[o];delete VX.memo[o];if(po)po.then(function(u){URL.revokeObjectURL(u)},function(){})}
+    return p;
+  }
+  function vxAudio(){if(!VX.audio){VX.audio=new Audio();VX.audio.preload='auto'}return VX.audio}
+  /* au toucher (lancement, bouton voix, essai) : iOS n'autorise le son qu'après un geste */
+  function vxDebloque(){
+    if(!vxNat())return;
+    var a=vxAudio();
+    try{a.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';var x=a.play();if(x)x.catch(function(){})}catch(e){}
+    vxInit().catch(function(){});
+  }
+  function dire(t,force){
+    if(!force&&!voixOn())return;
+    t=parle(t);var tour=++VX.tour,t0=Date.now();
+    if(vxNat()&&VX.ok&&VX.id===G.vx){
+      vxSon(t).then(function(u){
+        if(tour!==VX.tour||Date.now()-t0>6000)return;/* une consigne plus récente a pris la place, ou c'est trop tard */
+        try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+        var a=vxAudio();a.src=u;var x=a.play();if(x)x.catch(function(){vSysDire(t)});
+      },function(){if(tour===VX.tour)vSysDire(t)});
+      return;
+    }
+    if(vxNat())vxInit().catch(function(){});/* pas encore prête : la voix du téléphone prend le relais */
+    vSysDire(t);
+  }
+  function vxPre(t){if(vxNat()&&VX.ok&&voixOn())vxSon(parle(t)).catch(function(){})}
+  function taire(){VX.tour++;try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}if(VX.audio)try{VX.audio.pause()}catch(e){}}
+  /* annonces d'un virage : distance d'annonce choisie selon la vitesse, « puis » quand deux virages se suivent de près */
+  var PAL=[200,300,400,500,800,1000,1500,2000];
+  function navDist(d){return d>=1000?(d===1000?'1 kilomètre':d===1500?'un kilomètre et demi':(d/1000)+' kilomètres'):d+' mètres'}
+  function navAnn(k,v){
+    var n=nav,s=n.st[k],sv=n.st[k+1],pv=n.st[k-1],want=Math.min(2000,Math.max(200,v*22));
+    var d=PAL.find(function(x){return x>=want})||2000,gap=pv?(s.at-pv.at)*n.k:1e9,a={d:d,pres:s.txt,puis:false,loin:null};
+    if(sv&&s.s.maneuver.type!=='arrive'&&(sv.at-s.at)*n.k<150&&!/^exit/.test(sv.s.maneuver.type)){a.pres=s.txt+', puis '+bas(sv.txt);a.puis=true}
+    if(gap<d+60){var ok=PAL.filter(function(x){return x<gap-60});a.d=ok.length?ok[ok.length-1]:0}
+    if(a.d&&s.s.maneuver.type!=='depart')a.loin='Dans '+navDist(a.d)+', '+bas(a.pres);
+    /* simple changement de nom de rue, tout droit : rien à dire */
+    if(/^(new name|continue)$/.test(s.s.maneuver.type)&&!/left|right|uturn/.test(s.s.maneuver.modifier||'')&&!a.puis){a.loin=null;a.muet=true}
+    return a;
+  }
+  /* réglage « Voix du guidage » */
+  function gVxListe(){
+    var sel=$('gVx'),l=vSys().sort(function(a,b){return vScore(b)-vScore(a)}),b=vPick(),h='';
+    h+='<optgroup label="Voix naturelles (calculées sur l\'appareil)">'+Object.keys(VXN).map(function(k){return '<option value="'+k+'">'+VXN[k]+'</option>'}).join('')+'</optgroup>';
+    h+='<optgroup label="Voix du téléphone"><option value="auto">Automatique'+(b?' · '+esc(b.name):'')+'</option>'+l.map(function(v){return '<option value="sys:'+esc(v.voiceURI)+'">'+esc(v.name)+' ('+esc(v.lang)+')</option>'}).join('')+'</optgroup>';
+    sel.innerHTML=h;sel.value=G.vx;if(sel.value!==G.vx)sel.value='auto';
+    gVxInfo();
+  }
+  function gVxInfo(t){
+    var i=$('gVInfo');
+    if(t){i.textContent=t;return}
+    $('gOubli').hidden=!vxNat();
+    if(vxNat())i.textContent=VX.ok&&VX.id===G.vx?'Voix prête. Elle est calculée sur ce téléphone : aucun texte n\'est envoyé, et elle fonctionne sans réseau.':'Au premier essai, la voix se télécharge une seule fois (environ 90 Mo, de préférence en Wi-Fi). En attendant, la voix du téléphone prend le relais. Voix Piper, licence libre.';
+    else i.textContent='Sur iPhone, une voix plus naturelle s\'ajoute gratuitement dans Réglages › Accessibilité › Contenu énoncé › Voix › Français (choisissez une voix « améliorée » ou « premium »), puis rouvrez l\'appli.';
+  }
+  function gVxCharge(){
+    var dl=-1;
+    return vxInit(function(m){if(m.part==='voix'&&m.tot){var pc=Math.floor(m.n*100/m.tot);if(pc!==dl){dl=pc;gVxInfo('Téléchargement de la voix : '+pc+' %')}}else if(dl<0)gVxInfo('Préparation de la voix…')})
+      .then(function(){gVxInfo()},function(e){gVxInfo((e&&e.message||'Voix naturelle indisponible')+'. La voix du téléphone reste utilisée.');throw e});
+  }
+  $('gVx').addEventListener('change',function(){G.vx=this.value;gSave();taire();gVxInfo();if(vxNat())gVxCharge().catch(function(){})});
+  $('gEcoute').addEventListener('click',function(){
+    var t='Dans 300 mètres, au rond-point, prenez la 2e sortie sur la Chaussée Brunehault';
+    vxDebloque();
+    if(vxNat())gVxCharge().then(function(){dire(t,true)},function(){dire(t,true)});else dire(t,true);
+  });
+  $('gOubli').addEventListener('click',function(){
+    if(!confirm('Retirer la voix téléchargée de ce téléphone ? Elle pourra être retéléchargée plus tard.'))return;
+    taire();var fin=function(){VX.memo={};VX.ordre=[];VX.ok=false;VX.id=null;G.vx='auto';gSave();gVxListe()};
+    (VX.w?vxPost({t:'oubli'}):caches.delete('domicile-voix-v1')).then(fin,fin);
+  });
+  try{if(window.speechSynthesis)speechSynthesis.addEventListener('voiceschanged',gVxListe)}catch(e){}
+  gVxListe();
+  /* voix naturelle déjà choisie : chargée dès l'ouverture, pour être prête au lancement du guidage */
+  if(vxNat())setTimeout(function(){caches.has('domicile-voix-v1').then(function(h){if(h)vxInit().catch(function(){})}).catch(function(){})},2500);
   function navTxt(s){
     var m=s.maneuver||{},t=m.type,d=m.modifier,n=s.name?' sur '+s.name:'',w=SENS[d];
-    if(t==='arrive')return 'Vous arrivez à destination';
+    if(t==='arrive')return 'Vous arrivez à destination'+(/right/.test(d||'')?', sur votre droite':/left/.test(d||'')?', sur votre gauche':'');
     if(t==='depart')return 'Partez'+(s.name?' par '+s.name:'');
     if(t==='roundabout'||t==='rotary')return 'Au rond-point, '+(m.exit?'prenez la '+(m.exit===1?'1re':m.exit+'e')+' sortie':'continuez')+n;
     if(t==='exit roundabout'||t==='exit rotary')return 'Sortez du rond-point'+n;
@@ -2241,7 +2380,7 @@ dialog.mapd.nuit{background:#131a24}
   }
   function navStop(){
     navQuiet();nav=null;
-    try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
+    taire();
     $('mapD').classList.remove('guide','fin');$('navTop').hidden=true;$('navBar').hidden=true;$('navSide').hidden=true;$('navSp').hidden=true;$('navRue').hidden=true;$('navCom').hidden=true;
     try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
     if(map){map.stop();map.jumpTo({pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0}});if(map.getSource('fait')){map.getSource('fait').setData(VIDE);map.getSource('man').setData(VIDE)}navPoi(true)}
@@ -2255,9 +2394,9 @@ dialog.mapd.nuit{background:#131a24}
       var r=j.routes[0],c=r.geometry.coordinates,cum=[0],i,da=0,ta=0,st=[];
       for(i=1;i<c.length;i++)cum[i]=cum[i-1]+hav({lat:c[i-1][1],lon:c[i-1][0]},{lat:c[i][1],lon:c[i][0]});
       r.legs[0].steps.forEach(function(s){st.push({s:s,at:da,t:ta,txt:navTxt(s)});da+=s.distance;ta+=s.duration});
-      n.c=c;n.cum=cum;n.st=st;n.len=cum[cum.length-1];n.dur=r.duration;n.k=r.distance?n.len/r.distance:1;n.off=0;n.said={};
+      n.c=c;n.cum=cum;n.st=st;n.len=cum[cum.length-1];n.dur=r.duration;n.k=r.distance?n.len/r.distance:1;n.off=0;n.said={};n.ann={};n.pre=-1;
       mapLine(c,true);n.mk=-1;
-      if(n.first){n.first=false;dire(st[0].txt)}
+      if(n.first){n.first=false;dire(st[0].txt)}else dire('Itinéraire recalculé');
       navFix(n.last);
     }).catch(function(){
       if(nav!==n)return;n.busy=false;
@@ -2294,7 +2433,8 @@ dialog.mapd.nuit{background:#131a24}
     map.easeTo({center:[+p.lon,+p.lat],pitch:50,zoom:17,padding:navPays()?{top:20,bottom:20,left:320,right:0}:{top:120,bottom:170,left:0,right:0},duration:900});
     $('navDone').hidden=!(p.id&&S.patients.indexOf(p)>=0&&!p.done&&!p.ev);
     navSms('Bonjour, le docteur est arrivé devant chez vous.');
-    dire('Vous êtes arrivé');
+    var cote=((n.st&&n.st[n.st.length-1].s.maneuver.modifier)||'');
+    dire('Vous êtes arrivé'+(/right/.test(cote)?'. La destination est sur votre droite':/left/.test(cote)?'. La destination est sur votre gauche':''));
   }
   function navFix(p){
     var n=nav;if(!n||n.done||!p)return;n.last=p;
@@ -2318,8 +2458,11 @@ dialog.mapd.nuit{background:#131a24}
     if(sv&&nx.s.distance<300&&!/^exit/.test(sv.s.maneuver.type)){$('navNx').innerHTML='<span>Puis</span>'+navIc(sv.s)+'<span>'+esc(sv.txt)+'</span>';$('navNx').hidden=false}
     navSms('Bonjour, le docteur arrive chez vous dans environ '+Math.max(5,Math.round(tl/300)*5)+' minutes.');
     $('navEta').textContent=mn(tl);$('navSub').textContent=km(rest)+' · arrivée '+hm(Date.now()+tl*1000);
-    if(dn<50){if(n.said[k]!==2){n.said[k]=2;dire(nx.txt)}}
-    else if(G.voix==='tout'&&!n.said[k]&&dn<400){n.said[k]=1;dire('Dans '+Math.max(50,Math.round(dn/50)*50)+' mètres, '+nx.txt.charAt(0).toLowerCase()+nx.txt.slice(1))}
+    var vt=p.spd!=null&&p.spd>=0?p.spd:13,pres=Math.max(45,Math.min(130,vt*6));
+    if(!n.ann[k])n.ann[k]=navAnn(k,vt);var A=n.ann[k];
+    if(dn<pres){if(n.said[k]!==2){n.said[k]=2;if(A.puis)n.said[k+1]=1;if(!A.muet)dire(A.pres)}}
+    else if(G.voix==='tout'&&A.loin&&!n.said[k]&&dn<=A.d&&dn>pres+40){n.said[k]=1;dire(dn>A.d*.75?A.loin:'Dans '+navDist(Math.max(50,Math.round(dn/50)*50))+', '+bas(nx.txt))}
+    if(n.pre!==k){n.pre=k;if(!A.muet)vxPre(A.pres);if(A.loin&&G.voix==='tout')vxPre(A.loin);if(n.st[k+1]&&!n.ann[k+1]){n.ann[k+1]=navAnn(k+1,vt);vxPre(n.ann[k+1].pres)}}
   }
   function navStart(pt){
     if(!pt||!isFinite(+pt.lat)||!isFinite(+pt.lon))return say('Adresse sans position : corrigez-la dans le carnet.',true);
@@ -2331,7 +2474,7 @@ dialog.mapd.nuit{background:#131a24}
     d.classList.add('guide');d.classList.remove('fin');
     navTop('Recherche de votre position…','','');
     $('navEta').textContent='Guidage';$('navSub').textContent='';$('navTo').textContent='';$('navQui').textContent=pt.name&&!pt.ev&&G.nom==='masque'?navNom(pt):'Vers '+navNom(pt).replace(/^Borne/,'la borne');
-    $('navRe').hidden=true;$('navDone').hidden=true;$('navSp').hidden=true;$('navV').hidden=!window.speechSynthesis;$('navStop').textContent='Arrêter';navVoix();$('navBar').hidden=false;$('navSide').hidden=false;
+    $('navRe').hidden=true;$('navDone').hidden=true;$('navSp').hidden=true;$('navV').hidden=!(window.speechSynthesis||window.Worker);vxDebloque();$('navStop').textContent='Arrêter';navVoix();$('navBar').hidden=false;$('navSide').hidden=false;
     n.tel=pt.ev?'':((bk(pt)||{}).phone||'').replace(/[^\d+]/g,'');
     $('navCom').hidden=false;$('navCom').classList.toggle('off',!n.tel);
     $('navTel').innerHTML=ICON.tel;$('navSms').innerHTML=ICON.sms;
@@ -2372,7 +2515,7 @@ dialog.mapd.nuit{background:#131a24}
   });
   $('navV').addEventListener('click',function(){
     var on=!voixOn();G.voix=on?'tout':'non';gSave();
-    navVoix();if(on)dire('Voix activée');else try{speechSynthesis.cancel()}catch(e){}
+    navVoix();if(on){vxDebloque();dire('Voix activée')}else taire();
   });
   $('navDone').addEventListener('click',function(){
     var p=nav&&nav.dest;$('mapD').close();if(nav)navStop();if(!p)return;
