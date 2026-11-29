@@ -361,6 +361,7 @@ dialog.mapd:not([open]){display:none}
 .mkah{width:34px;height:34px;display:block}
 .mkah svg{width:34px;height:34px;display:block;fill:#fff;stroke:#0d2a6b;stroke-width:2;stroke-linejoin:round}
 /* bêta : réglages du guidage et mode nuit */
+h2.sg{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:30px 20px -8px}.hint.sgh{margin:10px 20px 0}.danger{text-align:center;margin-top:22px}
 .gl{font-size:14px;color:var(--muted);margin:16px 4px 6px}
 .gl:first-of-type{margin-top:4px}
 .sw.off{opacity:.5;cursor:default}
@@ -588,7 +589,7 @@ dialog.mapd.nuit{background:#131a24}
     </div>
     <div class="tiles">
       <div class="tile"><span>À faire</span><b id="tTodo">0</b></div>
-      <div class="tile"><span>Le plus loin</span><b id="tFar">–</b></div>
+      <div class="tile"><span id="tRemL">Temps restant</span><b id="tRem">–</b></div>
     </div>
     <button class="gobar" type="button" id="goBtn" hidden>Lancer l'itinéraire <i id="goSub">Go</i></button>
     <button class="pill soft wide" type="button" id="mapBtn" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.500v13.500l6-2.500 6 2.500 6-2.500V4l-6 2.500zM9 4v13.500M15 6.500V20"/></svg>Voir la tournée sur la carte</button>
@@ -634,30 +635,10 @@ dialog.mapd.nuit{background:#131a24}
   <section class="view" data-view="set" hidden>
     <div class="hello"><p>Domicile <span class="beta">bêta</span><b>Réglages</b></p></div>
     <h1>Vos <em>réglages</em></h1>
-    <div class="panel pad">
-      <p class="f" id="modeL">Ordre de passage</p>
-      <div class="seg col" id="sMode" role="group" aria-labelledby="modeL"><button type="button" data-v="far">Du plus loin au plus proche</button><button type="button" data-v="short">Trajet le plus court</button></div>
-      <label class="f" for="sVisit">Durée moyenne d'une visite, en minutes</label>
-      <input type="number" id="sVisit" min="5" max="120" step="5" inputmode="numeric">
-    </div>
-    <div class="panel pad">
-      <label class="sw">Retour en fin de tournée <input type="checkbox" id="sRet"></label>
-      <p class="f" id="retL">Retour vers</p>
-      <div class="seg" id="sRetTo" role="group" aria-labelledby="retL"><button type="button" data-v="cab">Cabinet</button><button type="button" data-v="dom">Domicile</button></div>
-      <label class="f" for="sCab">Adresse du cabinet</label>
-      <input type="text" id="sCab" placeholder="Rue, numéro, commune" maxlength="160">
-      <label class="f" for="sDom">Adresse du domicile</label>
-      <input type="text" id="sDom" placeholder="Rue, numéro, commune" maxlength="160">
-      <button class="pill soft wide" type="button" id="sHomeBtn">Enregistrer les adresses</button>
-      <p class="hint" id="sHomeTxt"></p>
-    </div>
-    <div class="tiles">
-      <div class="tile"><span>Km aujourd'hui</span><b id="kDay">0</b></div>
-      <div class="tile"><span>Km ce mois-ci</span><b id="kMonth">0</b></div>
-    </div>
+
+    <h2 class="sg">Compte</h2>
     <div class="panel pad" id="syP">
-      <p class="f">Mon compte</p>
-      <p class="acc"><b id="accName"></b><span id="accMail"></span></p>
+      <p class="acc" style="margin-top:8px"><b id="accName"></b><span id="accMail"></span></p>
       <p class="hint" id="accAbo" style="margin:0 0 10px"></p>
       <p class="hint" id="syMsg" role="status"></p>
       <button class="pill soft wide" type="button" id="syNow">Synchroniser maintenant</button>
@@ -672,51 +653,93 @@ dialog.mapd.nuit{background:#131a24}
         <button class="pill wide" type="button" id="pwGo">Enregistrer le mot de passe</button>
       </div>
       <button class="link" type="button" id="syOut">Se déconnecter</button>
-      <button class="link" type="button" id="syDelAcc">Supprimer mon compte</button>
     </div>
-    <div class="panel pad" id="gPanel">
-      <p class="f">Guidage</p>
-      <p class="gl" id="gL1">Carte de jour ou de nuit</p>
-      <div class="seg" data-g="nuit" role="group" aria-labelledby="gL1"><button type="button" data-v="auto">Automatique</button><button type="button" data-v="clair">Jour</button><button type="button" data-v="sombre">Nuit</button></div>
-      <p class="gl" id="gL2">Annonces vocales</p>
-      <div class="seg" data-g="voix" role="group" aria-labelledby="gL2"><button type="button" data-v="tout">Toutes les consignes</button><button type="button" data-v="proche">Au virage seulement</button><button type="button" data-v="non">Coupée</button></div>
-      <p class="gl" id="gL5">Voix du guidage</p>
-      <select id="gVx" aria-labelledby="gL5"></select>
-      <div class="gvx"><button class="pill soft" type="button" id="gEcoute">Écouter</button><button class="link" type="button" id="gOubli" hidden>Retirer la voix téléchargée</button></div>
-      <p class="hint" id="gVInfo"></p>
-      <p class="gl" id="gL3">Vue de la carte</p>
-      <div class="seg" data-g="vue" role="group" aria-labelledby="gL3"><button type="button" data-v="relief">Inclinée</button><button type="button" data-v="proche">Inclinée proche</button><button type="button" data-v="plat">À plat</button></div>
-      <p class="gl" id="gL4">Nom du patient pendant le guidage</p>
-      <div class="seg" data-g="nom" role="group" aria-labelledby="gL4"><button type="button" data-v="complet">Complet</button><button type="button" data-v="init">Initiales</button><button type="button" data-v="masque">Masqué</button></div>
-      <label class="sw">Bâtiments en 3D <input type="checkbox" data-g="bat"></label>
-      <label class="sw">Nord toujours en haut <input type="checkbox" data-g="nord"></label>
-      <label class="sw">Enchaîner sur le patient suivant <input type="checkbox" data-g="suite"></label>
-      <label class="sw">Afficher la vitesse <input type="checkbox" data-g="vit"></label>
-      <label class="sw">Plein écran au lancement <input type="checkbox" data-g="plein"></label>
-      <label class="sw">Garder l'écran allumé <input type="checkbox" data-g="eveil"></label>
-      <label class="sw off"><span>Éviter les autoroutes<small>Disponible avec les serveurs de trajets de production</small></span> <input type="checkbox" disabled></label>
-      <p class="hint">Ces réglages restent sur cet appareil.</p>
+
+    <h2 class="sg">Tournée</h2>
+    <div class="panel pad">
+      <p class="f" id="modeL">Ordre de passage</p>
+      <div class="seg col" id="sMode" role="group" aria-labelledby="modeL"><button type="button" data-v="far">Du plus loin au plus proche</button><button type="button" data-v="short">Trajet le plus court</button></div>
+      <label class="f" for="sVisit">Durée moyenne d'une visite, en minutes</label>
+      <input type="number" id="sVisit" min="5" max="120" step="5" inputmode="numeric">
+      <p class="hint">Sert à estimer l'heure d'arrivée chez chaque patient, le temps restant et l'heure de fin de la tournée.</p>
     </div>
     <div class="panel pad">
-      <p class="f">Liste de patients</p>
+      <label class="sw" style="margin-top:8px">Retour en fin de tournée <input type="checkbox" id="sRet"></label>
+      <p class="f" id="retL">Retour vers</p>
+      <div class="seg" id="sRetTo" role="group" aria-labelledby="retL"><button type="button" data-v="cab">Cabinet</button><button type="button" data-v="dom">Domicile</button></div>
+      <label class="f" for="sCab">Adresse du cabinet</label>
+      <input type="text" id="sCab" placeholder="Rue, numéro, commune" maxlength="160">
+      <label class="f" for="sDom">Adresse du domicile</label>
+      <input type="text" id="sDom" placeholder="Rue, numéro, commune" maxlength="160">
+      <button class="pill soft wide" type="button" id="sHomeBtn">Enregistrer les adresses</button>
+      <p class="hint" id="sHomeTxt"></p>
+    </div>
+
+    <div id="gPanel">
+      <h2 class="sg">Guidage · carte</h2>
+      <div class="panel pad">
+        <p class="gl" id="gL1">Carte de jour ou de nuit</p>
+        <div class="seg" data-g="nuit" role="group" aria-labelledby="gL1"><button type="button" data-v="auto">Automatique</button><button type="button" data-v="clair">Jour</button><button type="button" data-v="sombre">Nuit</button></div>
+        <p class="gl" id="gL3">Vue de la carte</p>
+        <div class="seg" data-g="vue" role="group" aria-labelledby="gL3"><button type="button" data-v="relief">Inclinée</button><button type="button" data-v="proche">Inclinée proche</button><button type="button" data-v="plat">À plat</button></div>
+        <label class="sw">Bâtiments en 3D <input type="checkbox" data-g="bat"></label>
+        <label class="sw">Nord toujours en haut <input type="checkbox" data-g="nord"></label>
+      </div>
+
+      <h2 class="sg">Guidage · voix</h2>
+      <div class="panel pad">
+        <p class="gl" id="gL2">Annonces vocales</p>
+        <div class="seg" data-g="voix" role="group" aria-labelledby="gL2"><button type="button" data-v="tout">Toutes les consignes</button><button type="button" data-v="proche">Au virage seulement</button><button type="button" data-v="non">Coupées</button></div>
+        <p class="gl" id="gL5">Voix du guidage</p>
+        <select id="gVx" aria-labelledby="gL5"></select>
+        <div class="gvx"><button class="pill soft" type="button" id="gEcoute">Écouter</button><button class="link" type="button" id="gOubli" hidden>Retirer la voix téléchargée</button></div>
+        <p class="hint" id="gVInfo"></p>
+      </div>
+
+      <h2 class="sg">Guidage · pendant le trajet</h2>
+      <div class="panel pad">
+        <p class="gl" id="gL4">Nom du patient affiché</p>
+        <div class="seg" data-g="nom" role="group" aria-labelledby="gL4"><button type="button" data-v="complet">Complet</button><button type="button" data-v="init">Initiales</button><button type="button" data-v="masque">Masqué</button></div>
+        <label class="sw">Afficher la vitesse <input type="checkbox" data-g="vit"></label>
+        <label class="sw">Enchaîner sur le patient suivant <input type="checkbox" data-g="suite"></label>
+        <label class="sw">Plein écran au lancement <input type="checkbox" data-g="plein"></label>
+        <label class="sw">Garder l'écran allumé <input type="checkbox" data-g="eveil"></label>
+        <label class="sw off"><span>Éviter les autoroutes<small>Disponible avec les serveurs de trajets de production</small></span> <input type="checkbox" disabled></label>
+      </div>
+      <p class="hint sgh">Les réglages du guidage restent sur cet appareil.</p>
+    </div>
+
+    <h2 class="sg">Kilomètres</h2>
+    <div class="tiles" style="margin-top:10px">
+      <div class="tile"><span>Aujourd'hui</span><b id="kDay">0</b></div>
+      <div class="tile"><span>Ce mois-ci</span><b id="kMonth">0</b></div>
+    </div>
+
+    <h2 class="sg">Données</h2>
+    <div class="panel pad">
+      <p class="f">Importer une liste de patients</p>
       <button class="pill wide" type="button" data-li style="margin-top:0">Importer une liste</button>
       <p class="hint">Fichier Excel ou CSV, ou liste copiée depuis un tableur. Les patients s'ajoutent au carnet, les doublons sont ignorés.</p>
     </div>
     <div class="panel pad">
       <p class="f">Sauvegarde du carnet</p>
       <button class="pill wide" type="button" id="exp" style="margin-top:0">Exporter dans un fichier</button>
-      <button class="pill soft wide" type="button" id="impBtn">Importer un fichier</button>
+      <button class="pill soft wide" type="button" id="impBtn">Restaurer depuis un fichier</button>
       <input type="file" id="imp" accept="application/json,.json" hidden>
       <p class="hint">Le fichier contient vos fiches, vos tournées types, vos réglages et vos kilomètres. Gardez-le en lieu sûr : il n'existe aucune copie ailleurs.</p>
     </div>
+
+    <h2 class="sg">Aide</h2>
     <div class="panel pad">
-      <p class="f" style="margin-top:0">Un problème, une idée ?</p>
+      <p class="f">Un problème, une idée ?</p>
       <textarea class="sig" id="sigT" maxlength="1500" aria-label="Votre message" placeholder="Décrivez ce qui ne va pas ou ce qui vous manque."></textarea>
       <button class="pill wide" type="button" id="sigGo">Envoyer à Zank Solutions</button>
       <p class="hint" id="sigMsg">N'indiquez aucun nom de patient. La version de l'appli et le type d'appareil sont joints au message.</p>
     </div>
+
+    <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver">Domicile bêta · version 1.11.1</p>
+    <p class="ver">Domicile bêta · version 1.12.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -977,8 +1000,10 @@ dialog.mapd.nuit{background:#131a24}
     if(h)r.back=t+h.t*1000;
     return r;
   }
+  function dureeH(ms){var m=Math.max(0,Math.round(ms/60000));return m<60?m+'<small>min</small>':Math.floor(m/60)+'<small>h</small>'+(m%60<10?'0':'')+m%60}
+  function remTile(E){var x=$('tRem');if(!x)return;var f=E.back||E.fin,fut=future(),d=f?f-(fut?new Date(S.cur+'T'+(S.start||'08:00')).getTime():Date.now()):0;$('tRemL').textContent=fut?'Durée prévue':'Temps restant';x.innerHTML=f?dureeH(d):'–';x.title=f?(E.back?'Retour vers ':'Fin vers ')+hm(f):''}
   function endTxt(e){return e.back?'Retour vers '+hm(e.back):e.fin?'Fin des visites vers '+hm(e.fin):''}
-  setInterval(function(){var x=$('endEta');if(!x||document.hidden)return;x.textContent=endTxt(etas(ordered().filter(nd)))},60000);
+  setInterval(function(){if(document.hidden)return;var E=etas(ordered().filter(nd)),x=$('endEta');if(x)x.textContent=endTxt(E);remTile(E)},60000);
 
   function renderDays(){
     var h='',fut=future();
@@ -1027,9 +1052,8 @@ dialog.mapd.nuit{background:#131a24}
           '<button class="del ico" type="button" data-act="del" aria-label="Retirer '+esc(p.name)+' de la tournée">'+ICON.del+'</button></li>'+(p===todo[todo.length-1]?backLi:'');
       }).join('');
     }
-    var far=todo.reduce(function(m,p){return p.dist!=null&&p.dist>m?p.dist:m},-1);
     $('tTodo').innerHTML=todo.length+'<small>'+(todo.length>1?'arrêts':'arrêt')+'</small>';
-    $('tFar').innerHTML=far<0?'–':kmB(far);
+    remTile(E);
     $('clear').hidden=!o.length;$('mapBtn').hidden=!o.length;
     var nT=(S.cur===day()?S.patients:(S.plan[day()]||{}).patients||[]).filter(nd).length;
     $('navN').hidden=!nT;$('navN').textContent=nT;
