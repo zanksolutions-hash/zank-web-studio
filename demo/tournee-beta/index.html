@@ -742,7 +742,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver">Domicile bêta · version 1.14.1</p>
+    <p class="ver">Domicile bêta · version 1.14.2</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -2416,16 +2416,21 @@ dialog.mapd.nuit{background:#131a24}
     try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}
     if(map){map.stop();map.jumpTo({pitch:0,bearing:0,padding:{top:0,bottom:0,left:0,right:0}});if(map.getSource('fait')){map.getSource('fait').setData(VIDE);map.getSource('man').setData(VIDE)}navPoi(true)}
   }
-  function navRoute(from){
-    var n=nav,seq=++n.seq;n.busy=true;n.t=Date.now();
-    fetch(ROUTE+from.lon.toFixed(6)+','+from.lat.toFixed(6)+';'+(+n.dest.lon).toFixed(6)+','+(+n.dest.lat).toFixed(6)+'?overview=full&geometries=geojson&steps=true')
-    .then(function(r){return r.ok?r.json():null}).then(function(j){
+  /* recalcul : on part dans le sens où roule la voiture, sinon le serveur renvoie un demi-tour vers l'ancien trajet */
+  function navRoute(from,hd,lv){
+    var n=nav,seq=++n.seq,ab=window.AbortController?new AbortController():null,u;n.busy=true;n.t=Date.now();
+    u=ROUTE+from.lon.toFixed(6)+','+from.lat.toFixed(6)+';'+(+n.dest.lon).toFixed(6)+','+(+n.dest.lat).toFixed(6)+'?overview=full&geometries=geojson&steps=true';
+    if(hd!=null)u+='&bearings='+((Math.round(hd)%360+360)%360)+(lv?',90;&radiuses=120;':',60;&radiuses=50;');
+    setTimeout(function(){if(ab)ab.abort()},12000);
+    fetch(u,ab?{signal:ab.signal}:{})
+    .then(function(r){return r.ok||hd!=null?r.json():null}).then(function(j){
       if(nav!==n||seq!==n.seq)return;n.busy=false;
+      if(hd!=null&&(!j||j.code!=='Ok'))return navRoute(from,lv?null:hd,1);
       if(!j||j.code!=='Ok'||!j.routes||!j.routes[0])throw 0;
       var r=j.routes[0],c=r.geometry.coordinates,cum=[0],i,da=0,ta=0,st=[];
       for(i=1;i<c.length;i++)cum[i]=cum[i-1]+hav({lat:c[i-1][1],lon:c[i-1][0]},{lat:c[i][1],lon:c[i][0]});
       r.legs[0].steps.forEach(function(s){st.push({s:s,at:da,t:ta,txt:navTxt(s)});da+=s.distance;ta+=s.duration});
-      n.c=c;n.cum=cum;n.st=st;n.len=cum[cum.length-1];n.dur=r.duration;n.k=r.distance?n.len/r.distance:1;n.off=0;n.said={};n.ann={};n.pre=-1;
+      n.c=c;n.cum=cum;n.st=st;n.len=cum[cum.length-1];n.dur=r.duration;n.k=r.distance?n.len/r.distance:1;n.off=0;n.rev=0;n.said={};n.ann={};n.pre=-1;
       mapLine(c,true);n.mk=-1;
       if(n.first){n.first=false;dire(st[0].txt)}else dire('Itinéraire recalculé');
       navFix(n.last);
@@ -2471,14 +2476,20 @@ dialog.mapd.nuit{background:#131a24}
     var n=nav;if(!n||n.done||!p)return;n.last=p;
     if(p.spd!=null&&G.vit){$('navSp').hidden=false;$('navSp').firstChild.textContent=Math.round(p.spd*3.6)}
     if(!n.c){navGlide([p.lon,p.lat],0);if(!n.busy&&Date.now()-n.t>8000)navRoute(p);return}
-    var q=navProj(p),rest=Math.max(0,n.len-q.al),on=q.d<=35,brg=p.head!=null&&p.spd>1.5&&!on?p.head:q.brg,at=on?q.pt:[p.lon,p.lat];
-    if(q.d>60){if(++n.off>=2&&!n.busy&&Date.now()-n.t>8000){navTop('Nouveau calcul…','Vous avez quitté le trajet.','');navRoute(p)}}
+    /* cap réel : celui du GPS, sinon celui du déplacement entre deux relevés */
+    if(!n.pp||hav(n.pp,p)>8){if(n.pp)n.mh=Math.atan2((p.lon-n.pp.lon)*Math.cos(p.lat*Math.PI/180),p.lat-n.pp.lat)*180/Math.PI;n.pp=p}
+    var hd=p.head!=null&&p.spd>1.5?p.head:n.mh;
+    var q=navProj(p),rest=Math.max(0,n.len-q.al),ec=hd==null?0:Math.abs(((hd-q.brg)%360+540)%360-180);
+    /* sens inverse du trajet (demi-tour ignoré) : on recalcule aussi */
+    n.rev=hd!=null&&(p.spd==null||p.spd>3)&&ec>120&&q.d<60?(n.rev||0)+1:0;
+    var on=q.d<=30&&n.rev<2,brg=hd!=null&&p.spd>1.5&&!on?hd:q.brg,at=on?q.pt:[p.lon,p.lat];
+    if(q.d>40||n.rev>=3){if((++n.off>=2||n.rev>=3)&&!n.busy&&Date.now()-n.t>5000){navTop('Nouveau calcul…','Vous avez quitté le trajet.','');navRoute(p,hd)}}
     else n.off=0;
     navGlide(at,brg);
     if(on)map.getSource('fait').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:n.c.slice(0,q.i+1).concat([q.pt])}});
     if(n.follow)map.easeTo({center:at,bearing:G.nord?0:brg,pitch:G.vue==='plat'?0:G.vue==='proche'?72:68,zoom:(p.spd>22?15.800:p.spd>12?16.500:17.200)+(n.dn<130?.500:0)-(G.vue==='plat'?.700:0)+(G.vue==='proche'?1.300:0),padding:{top:Math.round(innerHeight*(G.vue==='plat'?(G.nord?.150:.340):G.vue==='proche'?.560:.480)),bottom:navPays()?24:120,left:navPays()?320:0,right:0},duration:1000,easing:function(t){return t}});
     if(rest<30&&q.d<60)return navArrive();
-    if(q.d>60&&n.busy)return;
+    if((q.d>40||n.rev>=3)&&n.busy)return;
     var i,k=n.st.length-1;
     for(i=1;i<n.st.length;i++)if(n.st[i].at*n.k>q.al+3){k=i;break}
     var nx=n.st[k],cur=n.st[k-1]||nx,sv=n.st[k+1],dn=Math.max(0,nx.at*n.k-q.al);
