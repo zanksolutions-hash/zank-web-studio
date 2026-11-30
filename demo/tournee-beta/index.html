@@ -249,7 +249,7 @@ textarea.sig:focus{outline:2px solid var(--ink);outline-offset:1px}
 .maj{position:sticky;top:10px;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--ink);color:#fff;font-size:14.5px;box-shadow:var(--shadow)}
 .maj button{border:0;border-radius:99px;padding:9px 14px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .maj[hidden]{display:none}
-.ver{text-align:center;font-size:12.5px;color:var(--muted);margin:22px 0 8px}
+.ver{text-align:center;font-size:12.5px;color:var(--muted);margin:22px 0 8px}.ver .logo{display:flex;justify-content:center;color:var(--ink);margin-bottom:6px}.logo.sm{font-size:19px;color:var(--ink)}.logo.xs{font-size:20px}
 .acces{margin:14px 0 0;padding:14px 16px;border-radius:18px;background:#fff;font-size:14.5px;line-height:1.45}
 .acces b{display:block;font-size:15.5px}.acces a{color:inherit;font-weight:600}
 .acces.fin{background:#111;color:#fff}
@@ -634,7 +634,7 @@ dialog.mapd.nuit{background:#131a24}
   </section>
 
   <section class="view" data-view="set" hidden>
-    <div class="hello"><p>Domicile <span class="beta">bêta</span><b>Réglages</b></p></div>
+    <div class="hello"><p><span class="logo sm" aria-label="Domicile">D<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#b5121b" stroke-width="5"/><circle cx="15" cy="15" r="4.2" fill="#b5121b"/></svg>micile</span> <span class="beta">bêta</span><b>Réglages</b></p></div>
     <h1>Vos <em>réglages</em></h1>
 
     <h2 class="sg">Compte</h2>
@@ -742,7 +742,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver">Domicile bêta · version 1.14.2</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true">D<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="#b5121b" stroke-width="5"/><circle cx="15" cy="15" r="4.2" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.15.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
