@@ -174,7 +174,8 @@ dialog.sheet::backdrop{background:rgba(18,18,20,.5)}
 .app-l small{display:block;color:var(--muted);font-size:13.5px}
 .app-l svg{width:34px;height:34px;padding:8px;border-radius:50%;background:rgba(18,18,20,.06);flex:0 0 auto;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .sheet .close{width:100%;margin-top:14px}
-.spin{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:r .8s linear infinite}
+.spin{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;overflow:visible}.spin path{stroke-dasharray:100;animation:trace 1.5s cubic-bezier(.5,0,.5,1) infinite}.spin circle{stroke-width:6}
+@keyframes trace{0%{stroke-dashoffset:-100}50%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
 @keyframes r{to{transform:rotate(360deg)}}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 .view{animation:in .28s ease-out}
@@ -184,7 +185,7 @@ dialog.sheet::backdrop{background:rgba(18,18,20,.5)}
 /* pas de liseré au toucher ni au retour dans l'appli : il ne reste que pour la navigation au clavier */
 *{-webkit-tap-highlight-color:transparent}
 a:focus,button:focus,li:focus,dialog:focus,[tabindex]:focus{outline:none}
-@media(prefers-reduced-motion:reduce){.spin,.view,.view.sl,.view.sr{animation:none}.pill{transition:none}}
+@media(prefers-reduced-motion:reduce){.spin path,.view,.view.sl,.view.sr{animation:none}.pill{transition:none}}
 input[type=tel],input[type=number]{width:100%;min-height:54px;padding:0 20px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:16px}
 input[type=tel]:focus,input[type=number]:focus{outline:2px solid var(--ink);outline-offset:1px}
 p.f{display:block;font-size:13.5px;font-weight:500;color:var(--muted);margin:14px 4px 6px}
@@ -456,9 +457,17 @@ dialog.mapd.nuit{background:#131a24}
 #gVx{margin-top:4px}
 .gvx{display:flex;align-items:center;gap:12px;margin-top:10px}
 .gvx .link{margin:0;padding:10px 4px}
+.splash{position:fixed;inset:0;z-index:9999;background:#f4f4f2;display:flex;align-items:center;justify-content:center;transition:opacity .4s ease}.splash.out{opacity:0;pointer-events:none}
+.sp-word{display:flex;align-items:baseline;margin:0;font:600 44px/1 Outfit,system-ui,sans-serif;letter-spacing:-.03em;color:#111}.sp-l{font-style:normal;opacity:0;transition:opacity .45s}.splash.mot .sp-l{opacity:1}
+.sp-word svg{width:.6em;height:.61em;margin:0 .02em;position:relative;top:.04em;overflow:visible;transform-origin:50% 50%;transition:transform .55s cubic-bezier(.6,0,.25,1)}.splash.mot svg{transform:none!important}.splash.net svg{transition:none}
+.splash path{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.sp-plan{stroke:rgba(17,17,17,.13);stroke-dasharray:.1 11;stroke-width:4.5!important}.sp-route{stroke:#111}
+.sp-dep{fill:#f4f4f2;stroke:#111;stroke-width:4.5}.sp-car{fill:#fff;stroke:#111;stroke-width:2.6;transition:opacity .2s}.splash.fait .sp-car,.splash.fait .sp-plan{opacity:0}
+.sp-dest{transform-origin:50px 55px;transform:scale(0);transition:transform .4s cubic-bezier(.3,1.6,.5,1)}.splash.fait .sp-dest{transform:scale(1)}
 </style>
 </head>
 <body class="locked">
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p></div>
+<script>(function(){var s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,b=g.getBoundingClientRect(),z=Math.min(4.2,innerWidth*.38/b.width);g.style.transform='translate('+(innerWidth/2-b.left-b.width/2)+'px,'+(innerHeight/2-b.top-b.height/2)+'px) scale('+z+')';var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1200)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
     <p class="brand" aria-label="Domicile bêta"><span class="logo" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span> <span class="beta" aria-hidden="true">bêta</span></p>
@@ -742,7 +751,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.15.2</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.16.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -1068,7 +1077,7 @@ dialog.mapd.nuit{background:#131a24}
   function busy(btn,on,txt){
     btn.disabled=on;
     var s=btn.querySelector('span')||btn;
-    if(on){btn.dataset.txt=s.textContent;s.innerHTML='<i class="spin" aria-hidden="true"></i> '+txt}
+    if(on){btn.dataset.txt=s.textContent;s.innerHTML='<svg class="spin" viewBox="16 16 68 69" aria-hidden="true"><path pathLength="100" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle cx="66" cy="26" r="7"/></svg> '+txt}
     else if(btn.dataset.txt)s.textContent=btn.dataset.txt;
   }
 
