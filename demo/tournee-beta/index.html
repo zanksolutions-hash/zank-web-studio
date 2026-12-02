@@ -254,6 +254,20 @@ textarea.sig:focus{outline:2px solid var(--ink);outline-offset:1px}
 .acces{margin:14px 0 0;padding:14px 16px;border-radius:18px;background:#fff;font-size:14.5px;line-height:1.45}
 .acces b{display:block;font-size:15.5px}.acces a{color:inherit;font-weight:600}
 .acces.fin{background:#111;color:#fff}
+.acces .pill{margin-top:10px;min-height:42px;font-size:14px}.acces.fin .pill{background:#fff;color:var(--ink)}
+.abseg{display:flex;padding:4px;border-radius:99px;background:#e9e9e5;margin-top:14px}
+.abseg button{flex:1;min-height:42px;border:0;border-radius:99px;background:none;font-weight:500;font-size:15px;color:var(--muted)}
+.abseg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.abseg small{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:#e3f5e8;color:#1f7a34;font-size:11px;font-weight:600}
+.ablance{margin-top:12px;padding:10px 14px;border-radius:16px;background:#111;color:#fff;font-size:13.5px}.ablance b{color:#a8f0a0;font-weight:600}
+.aboff{position:relative;margin-top:10px;padding:16px 18px;min-height:88px;border-radius:24px;background:#fff;border:2px solid var(--white);cursor:pointer}
+.aboff[aria-pressed=true]{border-color:var(--ink)}
+.aboff>b{display:block;font-size:17px;font-weight:600}.aboff>span{display:block;max-width:56%;font-size:13.5px;color:var(--muted);margin-top:2px}
+.abpx{position:absolute;right:18px;top:14px;text-align:right;font-style:normal}.abpx s{display:block;font-size:12.5px;color:#999}.abpx strong{font-size:21px;font-weight:600;letter-spacing:-.02em}.abpx small{display:block;font-size:12px;color:var(--muted)}
+.abpk{display:flex;gap:8px;margin-top:12px}.abpk button{flex:1;min-height:42px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:14px;font-weight:500}.abpk button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.abcontact{display:block;width:100%;margin-top:10px;padding:12px 14px;border-radius:18px;border:1px dashed #bbb;background:none;text-align:left;font-size:13px;color:#444}.abcontact b{color:var(--ink);font-weight:600}
+.cabl{margin:10px 0 0;padding:0;list-style:none}.cabl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-top:1px solid var(--line);font-size:14.5px}.cabl small{display:block;color:var(--muted);font-size:12.5px}
+.cabcode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 16px;border-radius:18px;background:#f4f4f2;font-size:13.5px;color:var(--muted)}.cabcode b{font-size:20px;letter-spacing:.12em;color:var(--ink)}
 body.expire .pill.go,body.expire #goBtn,body.expire #calc{display:none}
 .back.tap{cursor:pointer}.back .rgo{display:inline-block;margin-top:8px;font-weight:600;color:#1f7a34;text-decoration:underline;text-underline-offset:3px}
 #rSeg{margin:2px 0 14px}
@@ -467,7 +481,7 @@ dialog.mapd.nuit{background:#131a24}
 </style>
 </head>
 <body class="locked">
-<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.16.3<br>by Zank Solutions</p></div>
+<div class="splash" id="splash" aria-hidden="true"><p class="sp-word"><i class="sp-l">D</i><svg id="spS" viewBox="16 16 68 69"><path class="sp-plan" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><path class="sp-route" id="spR" d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30"/><circle class="sp-dep" cx="66" cy="26" r="7"/><g class="sp-dest"><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></g><circle class="sp-car" id="spC" cx="73" cy="30" r="4.2"/></svg><i class="sp-l">micile</i></p><p class="sp-pied">version 1.17.0<br>by Zank Solutions</p></div>
 <script>(function(){var place,s=document.getElementById('splash'),g=document.getElementById('spS'),r=document.getElementById('spR'),c=document.getElementById('spC'),L=r.getTotalLength(),t0=0,D=1100,place=function(){if(s.classList.contains('mot'))return;g.style.transition='none';g.style.transform='none';var b=g.getBoundingClientRect(),w=s.getBoundingClientRect(),z=Math.min(3.99,w.width*.418/b.width);g.style.transform='translate('+(w.left+w.width/2-b.left-b.width/2)+'px,'+(w.top+w.height*.46-b.top-b.height/2)+'px) scale('+z+')';g.getBoundingClientRect();g.style.transition=''};place();if(document.fonts)document.fonts.ready.then(place);var fin=function(){s.classList.add('out');setTimeout(function(){s.remove()},420)},pose=function(){s.classList.add('fait');setTimeout(function(){s.classList.add('mot')},380);setTimeout(fin,1900)};if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.classList.add('fait','mot','net');return setTimeout(fin,700)}r.style.strokeDasharray=L;r.style.strokeDashoffset=-L;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=r.getPointAtLength(L*(1-e));r.style.strokeDashoffset=-L*(1-e);c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);if(k<1)requestAnimationFrame(f);else pose()}setTimeout(function(){requestAnimationFrame(f)},250)})()</script>
 <div class="auth" id="auth" hidden>
   <div class="auth-in">
@@ -742,6 +756,21 @@ dialog.mapd.nuit{background:#131a24}
       <p class="hint">Le fichier contient vos fiches, vos tournées types, vos réglages et vos kilomètres. Gardez-le en lieu sûr : il n'existe aucune copie ailleurs.</p>
     </div>
 
+    <h2 class="sg">Abonnement</h2>
+    <div class="panel pad" id="aboP">
+      <p class="acc" style="margin-top:8px"><b id="aboT">Essai gratuit</b><span id="aboS"></span></p>
+      <button class="pill wide" type="button" id="aboBtn">Choisir mon abonnement</button>
+      <button class="pill soft wide" type="button" id="aboGer" hidden>Gérer mon abonnement</button>
+      <div id="cabBox" hidden></div>
+      <button class="link" type="button" id="cabJoinB" style="margin-top:12px">J'ai un code d'invitation d'un cabinet</button>
+      <div id="cabJoin" hidden>
+        <label class="f" for="cabCode">Code d'invitation (8 caractères)</label>
+        <input type="text" id="cabCode" autocomplete="off" autocapitalize="characters" maxlength="9" placeholder="ABCD2345">
+        <button class="pill wide" type="button" id="cabGo">Rejoindre le cabinet</button>
+      </div>
+      <p class="hint" id="aboMsg" role="status"></p>
+    </div>
+
     <h2 class="sg">Aide</h2>
     <div class="panel pad">
       <p class="f">Un problème, une idée ?</p>
@@ -752,7 +781,7 @@ dialog.mapd.nuit{background:#131a24}
 
     <div class="danger"><button class="link" type="button" id="syDelAcc">Supprimer mon compte</button></div>
     <p class="hint" style="text-align:center">Version bêta : import d'une liste, carte et guidage intégré en test. La version habituelle reste disponible <a href="../tournee/" style="color:inherit">à son adresse</a>.</p>
-    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.16.3</p>
+    <p class="ver"><span class="logo xs" aria-hidden="true"><i class="ld">D</i><svg viewBox="16 16 68 69"><path d="M50 44C50 36 44 29 35 29C26 29 20 36 20 45C20 61 38 72 50 81C62 72 80 61 80 45C80 38 77 33 73 30" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="66" cy="26" r="7" fill="#f4f4f2" stroke="currentColor" stroke-width="4.5"/><circle cx="50" cy="55" r="9" fill="none" stroke="#b5121b" stroke-width="4.5"/><circle cx="50" cy="55" r="3" fill="#b5121b"/></svg>micile</span>Domicile bêta · version 1.17.0</p>
   </section>
 
   <dialog class="sheet" id="goSheet" aria-labelledby="goT">
@@ -761,6 +790,39 @@ dialog.mapd.nuit{background:#131a24}
     <p class="hint" id="goHint"></p>
     <div id="goApps"></div>
     <button class="pill soft close" type="button" id="goClose">Fermer</button>
+  </dialog>
+
+  <dialog class="sheet center abo" id="aboSheet" aria-labelledby="aboH">
+    <div id="ab1">
+      <h2 id="aboH">Choisir mon <em>abonnement</em></h2>
+      <div class="abseg" role="group" aria-label="Durée"><button type="button" data-per="m" aria-pressed="true">Mensuel</button><button type="button" data-per="a" aria-pressed="false">Annuel <small>2 mois offerts</small></button></div>
+      <p class="ablance" id="abLance"><b>Offre de lancement</b> · ce prix reste le vôtre tant que vous êtes abonné</p>
+      <div class="aboff" data-off="solo" aria-pressed="true" role="button" tabindex="0"><b>Solo</b><span>Vous seul, sur tous vos appareils</span><i class="abpx"><s data-x="solo"></s><strong data-p="solo"></strong><small data-u="solo"></small></i></div>
+      <div class="aboff" data-off="cab" aria-pressed="false" role="button" tabindex="0"><b>Cabinet</b><span>Un abonnement pour l'équipe, vos collègues rejoignent avec un code</span><i class="abpx"><s data-x="cab"></s><strong data-p="cab"></strong><small data-u="cab"></small></i>
+        <div class="abpk" id="abPk" hidden><button type="button" data-n="3" aria-pressed="true">3 soignants</button><button type="button" data-n="5" aria-pressed="false">5</button><button type="button" data-n="10" aria-pressed="false">10</button></div></div>
+      <button class="abcontact" type="button" id="abCt" hidden><b>Plus de 10 soignants ou besoin d'une facture au nom du cabinet ?</b> Demandez une offre, réponse sous 48 h.</button>
+      <button class="pill wide" type="button" id="abGo"></button>
+      <p class="hint" id="abMent"></p>
+      <button class="link" type="button" id="abRest" style="margin-top:4px">Restaurer mes achats</button>
+    </div>
+    <div id="ab2" hidden>
+      <h2>Offre <em>cabinet</em></h2>
+      <p class="hint">Pour plus de 10 soignants ou une facture au nom du cabinet. Nous vous proposons une offre et vous répondons sous 48 h.</p>
+      <label class="f" for="ofCab">Nom du cabinet</label><input type="text" id="ofCab" maxlength="120">
+      <label class="f" for="ofNb">Nombre de soignants</label><input type="number" id="ofNb" min="1" max="999" inputmode="numeric">
+      <label class="f" for="ofNom">Votre nom</label><input type="text" id="ofNom" maxlength="120">
+      <label class="f" for="ofMail">E-mail</label><input type="email" id="ofMail" maxlength="160">
+      <label class="f" for="ofTel">Téléphone (facultatif)</label><input type="tel" id="ofTel" maxlength="40">
+      <label class="f" for="ofBes">Besoin particulier</label><textarea class="sig" id="ofBes" maxlength="1500" placeholder="Facture au nom du cabinet, n° de TVA, paiement annuel…"></textarea>
+      <button class="pill wide" type="button" id="ofGo">Envoyer ma demande</button>
+      <button class="link" type="button" id="ofBack">Retour aux abonnements</button>
+    </div>
+    <div id="ab3" hidden>
+      <h2 id="ab3T"></h2>
+      <p class="hint" id="ab3P"></p>
+    </div>
+    <p class="hint err" id="abErr" role="alert" hidden></p>
+    <button class="pill soft close" type="button" id="abClose">Fermer</button>
   </dialog>
 
   <dialog class="sheet center li" id="liSheet" aria-labelledby="liT">
@@ -1470,7 +1532,7 @@ dialog.mapd.nuit{background:#131a24}
     if(t==='new'&&!keep)openForm(null);
     /* historique : le geste ou le bouton retour du téléphone revient au module précédent */
     if(!pop&&t!==cur)try{history.pushState({t:t},'')}catch(e){}
-    cur=t;
+    cur=t;if(t==='set')cabCharger();
     document.querySelectorAll('.view').forEach(function(v){v.hidden=v.dataset.view!==t;v.classList.remove('sl','sr');if(!v.hidden&&dir){void v.offsetWidth;v.classList.add(dir)}});
     document.querySelectorAll('.nav button').forEach(function(b){if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     window.scrollTo(0,0);
@@ -1599,28 +1661,165 @@ dialog.mapd.nuit{background:#131a24}
       throw j;
     });
   }
+  function aboPanneau(a,x){
+    if(!$('aboT'))return;
+    var d=a&&a.fin?dstr(a.fin):'',F={solo:'Solo',cabinet:'Cabinet'},st=a&&a.source==='google'?'Google Play':a&&a.source==='apple'?'App Store':'';
+    var t='Essai gratuit',sub=d?'jusqu\'au '+d:'';
+    if(a&&a.etat==='abonne'){t=a.membre?'Cabinet':'Abonné'+(F[a.formule]?' · '+F[a.formule]+(a.formule==='cabinet'&&a.places?' '+a.places+' soignants':''):'');
+      sub=a.membre?'couvert par le cabinet de '+(a.chef||'')+', jusqu\'au '+d:(a.resilie?'résilié, accès jusqu\'au ':'renouvellement le ')+d+(st?' · '+st:'')}
+    else if(x){t='Accès terminé';sub=d?'depuis le '+d:''}
+    $('aboT').textContent=t;$('aboS').textContent=sub;
+    $('aboBtn').textContent=a&&a.etat==='abonne'&&!a.membre?'Changer de formule':'Choisir mon abonnement';
+    $('aboBtn').hidden=!!(a&&a.membre);
+    $('aboGer').hidden=!(a&&a.etat==='abonne'&&(a.source==='apple'||a.source==='google'));
+  }
   /* essai gratuit et abonnement : la date de fin vient du serveur ; passé cette date, la tournée et la synchro s'arrêtent, le carnet reste lisible */
   function expire(){var a=Y&&Y.acces;return!!(a&&a.fin&&Date.now()>a.fin)}
   function setAcces(a){if(!a||!Y)return;Y.acces=a;ysave();renderAcces()}
   function renderAcces(){
     var a=Y&&Y.acces,e=$('acces'),x=expire(),CONTACT='<a href="mailto:info@zanksolutions.be?subject=Abonnement%20Domicile">info@zanksolutions.be</a>';
     document.body.classList.toggle('expire',x);
+    aboPanneau(a,x);
     if(!a){e.hidden=true;$('accAbo').textContent='';return}
     var j=a.fin?Math.max(0,Math.ceil((a.fin-Date.now())/864e5)):null,d=a.fin?dstr(a.fin):'';
     if(x){
       e.className='acces fin';e.hidden=false;
-      e.innerHTML='<b>'+(a.etat==='essai'||!a.abonne&&a.etat!=='abonne'?'Votre essai gratuit est terminé':'Votre abonnement est arrivé à échéance')+'</b>Votre carnet reste lisible et exportable. Pour reprendre vos tournées, activez votre abonnement : '+CONTACT+'.';
+      e.innerHTML='<b>'+(a.etat==='essai'||!a.abonne&&a.etat!=='abonne'?'Votre essai gratuit est terminé':'Votre abonnement est arrivé à échéance')+'</b>Votre carnet reste lisible et exportable. Abonnez-vous pour reprendre vos tournées.<button class="pill" type="button" data-abo>Choisir mon abonnement</button>';
       $('accAbo').textContent='Accès terminé le '+d+'.';
     }else if(a.etat==='abonne'){
-      e.hidden=j>7;e.className='acces';
-      e.innerHTML='<b>Abonnement à renouveler</b>Il se termine '+(j<=1?'aujourd\'hui':'dans '+j+' jours')+', le '+d+'.';
+      e.hidden=!a.souci&&(j>7||!a.resilie&&a.source);e.className='acces';
+      e.innerHTML=a.souci?'<b>Paiement de l\'abonnement refusé</b>Mettez à jour votre moyen de paiement dans '+(a.source==='google'?'Google Play':'l\'App Store')+' pour garder l\'accès.':'<b>Abonnement '+(a.resilie?'résilié':'à renouveler')+'</b>Il se termine '+(j<=1?'aujourd\'hui':'dans '+j+' jours')+', le '+d+'.<button class="pill" type="button" data-abo>Choisir mon abonnement</button>';
       $('accAbo').textContent='Abonnement actif jusqu\'au '+d+'.';
     }else{
       e.hidden=j==null;e.className='acces';
-      e.innerHTML='<b>Essai gratuit : '+(j<=1?'dernier jour':'encore '+j+' jours')+'</b>Pour continuer ensuite, écrivez à '+CONTACT+'.';
+      e.innerHTML='<b>Essai gratuit : '+(j<=1?'dernier jour':'encore '+j+' jours')+'</b>Abonnez-vous pour garder votre tournée ensuite.<button class="pill" type="button" data-abo>Choisir mon abonnement</button>';
       $('accAbo').textContent=j==null?'':'Essai gratuit jusqu\'au '+d+'.';
     }
   }
+  /* ---------- abonnement : achat dans l'appli (App Store, Google Play) via RevenueCat ---------- */
+  var LANCEMENT=true,AB={per:'m',off:'solo',n:3},RCPK={};
+  var PX={solo:{m:[9.99,11.99],a:[99.90,119.90]},cab:{m:[6.99,8.99],a:[69.90,89.90]}};
+  /* clés publiques RevenueCat (une par store), à remplir à la création du projet RevenueCat */
+  var RC_CLE={ios:'',android:''};
+  function rcPlug(){var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Purchases||null}
+  function rcOs(){var C=window.Capacitor;return C&&C.getPlatform?C.getPlatform():''}
+  function prodId(){return'domicile_'+(AB.off==='solo'?'solo':'cab'+AB.n)+'_'+(AB.per==='a'?'an':'mois')}
+  function eurS(x){return x.toFixed(2).replace('.',',')+' €'}
+  var rcPret=null;
+  function rcInit(){
+    var P=rcPlug(),k=RC_CLE[rcOs()];if(!P||!k||!Y||!Y.moi)return Promise.resolve(null);
+    if(rcPret)return rcPret;
+    rcPret=Promise.resolve(P.configure({apiKey:k,appUserID:Y.moi.id})).then(function(){return P.getOfferings()}).then(function(o){
+      var cur=o&&o.current,l=cur&&cur.availablePackages||[];
+      l.forEach(function(pk){var id=pk.product&&pk.product.identifier;if(id)RCPK[id.split(':')[0]]=pk});
+      aboPrix();return P;
+    }).catch(function(){rcPret=null;return null});
+    return rcPret;
+  }
+  function aboPrix(){
+    var a=AB.per==='a',u=a?'par an':'par mois';
+    ['solo','cab'].forEach(function(o){
+      var n=o==='solo'?1:AB.n,px=PX[o][AB.per],id='domicile_'+(o==='solo'?'solo':'cab'+AB.n)+'_'+(a?'an':'mois'),pk=RCPK[id];
+      var q=document.querySelector('#aboSheet [data-p='+o+']'),x=document.querySelector('#aboSheet [data-x='+o+']'),un=document.querySelector('#aboSheet [data-u='+o+']');
+      q.textContent=pk&&pk.product&&pk.product.priceString||eurS(px[0]*n);
+      x.textContent=LANCEMENT?eurS(px[1]*n):'';
+      un.textContent=o==='solo'?u:AB.n+' soignants '+(a?'/ an':'/ mois');
+    });
+    $('abLance').hidden=!LANCEMENT;$('abPk').hidden=AB.off!=='cab';$('abCt').hidden=AB.off!=='cab';
+    document.querySelectorAll('#aboSheet [data-per]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.per===AB.per)});
+    document.querySelectorAll('#aboSheet [data-off]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.off===AB.off)});
+    document.querySelectorAll('#abPk [data-n]').forEach(function(b){b.setAttribute('aria-pressed',+b.dataset.n===AB.n)});
+    var pk=RCPK[prodId()],tot=pk&&pk.product&&pk.product.priceString||eurS(PX[AB.off][AB.per][0]*(AB.off==='solo'?1:AB.n));
+    $('abGo').textContent='S\'abonner · '+tot+(a?' / an':' / mois');
+    var st=rcOs()==='android'?'Google Play':'l\'App Store';
+    $('abMent').textContent='Payé avec votre compte '+(rcOs()==='android'?'Google Play':rcOs()==='ios'?'App Store':'App Store ou Google Play')+'. Renouvellement automatique, résiliable à tout moment dans les réglages du téléphone, avec effet à la fin de la période payée. Aucun remboursement d\'une période commencée.';
+    $('abRest').hidden=!rcPlug();
+  }
+  function abEtape(n){['ab1','ab2','ab3'].forEach(function(i,k){$(i).hidden=k!==n-1});abErr('')}
+  function abErr(t){var e=$('abErr');e.textContent=t||'';e.hidden=!t}
+  function aboOuvrir(){
+    abEtape(1);aboPrix();rcInit();
+    var d=$('aboSheet');if(d.showModal){if(!d.open)d.showModal()}else d.setAttribute('open','');
+  }
+  function aboFin(t,p){$('ab3T').innerHTML=t;$('ab3P').textContent=p;abEtape(3)}
+  /* après l'achat, le serveur est prévenu par RevenueCat : on relit l'accès quelques fois */
+  function aboAttendre(n){
+    return api('/moi').then(ok).then(function(m){Y.moi=m;setAcces(m.acces);
+      if(m.acces&&m.acces.etat==='abonne')return true;
+      if(n<=0)return false;return new Promise(function(r){setTimeout(r,2500)}).then(function(){return aboAttendre(n-1)});
+    }).catch(function(){return false});
+  }
+  document.addEventListener('click',function(e){if(e.target.closest('[data-abo]'))aboOuvrir()});
+  $('aboBtn').addEventListener('click',aboOuvrir);
+  $('aboSheet').addEventListener('click',function(e){
+    var b=e.target.closest('[data-per],[data-off],[data-n]');if(!b)return;
+    if(b.dataset.per)AB.per=b.dataset.per;if(b.dataset.n)AB.n=+b.dataset.n;
+    var o=e.target.closest('[data-off]');if(o)AB.off=o.dataset.off;
+    aboPrix();
+  });
+  $('abClose').addEventListener('click',function(){$('aboSheet').close?$('aboSheet').close():$('aboSheet').removeAttribute('open')});
+  $('abCt').addEventListener('click',function(){
+    var m=Y&&Y.moi||{};if(!$('ofNom').value)$('ofNom').value=[m.prenom,m.nom].join(' ').trim();if(!$('ofMail').value)$('ofMail').value=m.email||'';
+    abEtape(2);
+  });
+  $('ofBack').addEventListener('click',function(){abEtape(1)});
+  $('ofGo').addEventListener('click',function(){
+    var b=this;busy(b,true,'Envoi…');
+    post('/offre',{cabinet:$('ofCab').value,nb:+$('ofNb').value||0,nom:$('ofNom').value,email:$('ofMail').value,tel:$('ofTel').value,besoin:$('ofBes').value}).then(ok)
+      .then(function(){busy(b,false);aboFin('Demande <em>envoyée</em>','Nous revenons vers vous sous 48 h. En attendant, votre accès continue.')})
+      .catch(function(e){busy(b,false);abErr(e&&e.erreur||'Envoi impossible. Réessayez.')});
+  });
+  $('abGo').addEventListener('click',function(){
+    var b=this,P=rcPlug();
+    if(!P){aboFin('Bientôt dans <em>les stores</em>','Sur cette version web, l\'abonnement ne se prend pas encore. Il se prendra dans l\'appli Domicile de l\'App Store et de Google Play. En attendant, écrivez à info@zanksolutions.be pour prolonger votre accès.');return}
+    busy(b,true,'Ouverture du paiement…');
+    rcInit().then(function(){
+      var pk=RCPK[prodId()];if(!pk)throw{erreur:'Cette formule n\'est pas encore disponible dans le store. Réessayez plus tard.'};
+      return P.purchasePackage({aPackage:pk});
+    }).then(function(){busy(b,true,'Activation…');return aboAttendre(6)}).then(function(actif){
+      busy(b,false);stat('abo_'+prodId());
+      aboFin('Vous êtes <em>abonné</em>',actif?'Merci ! Votre abonnement est actif sur tous vos appareils.':'Paiement reçu. L\'activation peut prendre une minute : elle se fera toute seule.');
+      cabCharger();
+    }).catch(function(e){busy(b,false);if(e&&(e.userCancelled||/cancel/i.test(e.code||e.message||'')))return;abErr(e&&e.erreur||'Le paiement n\'a pas abouti. Aucun montant n\'a été prélevé.')});
+  });
+  $('abRest').addEventListener('click',function(){
+    var b=this,P=rcPlug();if(!P)return;
+    b.textContent='Vérification…';
+    rcInit().then(function(){return P.restorePurchases()}).then(function(){return aboAttendre(3)}).then(function(actif){
+      b.textContent='Restaurer mes achats';
+      if(actif)aboFin('Abonnement <em>retrouvé</em>','Votre abonnement est de nouveau actif sur ce téléphone.');else abErr('Aucun abonnement trouvé sur ce compte '+(rcOs()==='android'?'Google Play':'Apple')+'.');
+    }).catch(function(){b.textContent='Restaurer mes achats';abErr('Vérification impossible. Réessayez.')});
+  });
+  $('aboGer').addEventListener('click',function(){
+    var P=rcPlug();
+    if(P&&P.showManageSubscriptions)P.showManageSubscriptions().catch(function(){});
+    else location.href=rcOs()==='android'?'https://play.google.com/store/account/subscriptions':'https://apps.apple.com/account/subscriptions';
+  });
+  /* cabinet : le responsable invite ses collègues avec un code ; un membre est couvert par l'abonnement du cabinet */
+  function amsgAbo(t,err){var e=$('aboMsg');e.textContent=t||'';e.className='hint'+(err?' err':'')}
+  function cabRendre(c){
+    var x=$('cabBox');x.innerHTML='';x.hidden=true;
+    if(c&&c.membre){x.hidden=false;x.innerHTML='<p class="hint">Couvert par l\'abonnement du cabinet de <b>'+esc(c.chef||'')+'</b>.</p><button class="link" type="button" id="cabQuit">Quitter ce cabinet</button>';
+      $('cabQuit').onclick=function(){if(!confirm('Quitter ce cabinet ? Votre accès dépendra alors de votre propre abonnement.'))return;post('/cabinet/quitter').then(ok).then(function(j){setAcces(j.acces);cabCharger()}).catch(function(e){amsgAbo(e&&e.erreur||'Impossible pour le moment.',true)})};
+      $('cabJoinB').hidden=true;return}
+    $('cabJoinB').hidden=false;
+    if(!c||!c.chef)return;
+    x.hidden=false;
+    x.innerHTML='<p class="f">Mon équipe · '+(c.membres.length+1)+' / '+c.places+' soignants</p><div class="cabcode"><span>Code à donner à vos collègues</span><b>'+esc(c.code||'')+'</b></div>'+
+      '<ul class="cabl">'+c.membres.map(function(m){return'<li><span>'+esc([m.prenom,m.nom].join(' '))+'<small>'+esc(m.email)+'</small></span><button class="link" type="button" data-cabx="'+esc(m.id)+'" style="margin:0">Retirer</button></li>'}).join('')+'</ul>'+
+      '<p class="hint">'+(c.libres?c.libres+' place'+(c.libres>1?'s':'')+' libre'+(c.libres>1?'s':'')+'.':'Toutes les places sont prises. Passez à une formule plus grande pour ajouter des soignants.')+'</p>'+
+      '<button class="link" type="button" id="cabNew" style="margin-top:4px">Changer le code</button>';
+    $('cabJoinB').hidden=true;
+    $('cabNew').onclick=function(){post('/cabinet/code').then(ok).then(cabRendre).catch(function(e){amsgAbo(e&&e.erreur||'Impossible pour le moment.',true)})};
+    x.querySelectorAll('[data-cabx]').forEach(function(bt){bt.onclick=function(){if(!confirm('Retirer ce soignant du cabinet ?'))return;post('/cabinet/retirer',{id:bt.dataset.cabx}).then(ok).then(cabRendre).catch(function(e){amsgAbo(e&&e.erreur||'Impossible pour le moment.',true)})}});
+  }
+  function cabCharger(){if(!Y||!Y.session)return;api('/cabinet').then(ok).then(cabRendre).catch(function(){})}
+  $('cabJoinB').addEventListener('click',function(){$('cabJoin').hidden=!$('cabJoin').hidden});
+  $('cabGo').addEventListener('click',function(){
+    var b=this;busy(b,true,'Vérification…');
+    post('/cabinet/rejoindre',{code:$('cabCode').value}).then(ok).then(function(j){busy(b,false);setAcces(j.acces);$('cabJoin').hidden=true;$('cabCode').value='';amsgAbo('Bienvenue dans le cabinet : votre accès est couvert par son abonnement.');cabCharger()})
+      .catch(function(e){busy(b,false);amsgAbo(e&&e.erreur||'Code refusé.',true)});
+  });
   function ysay(t,err){var e=$('syMsg');e.textContent=t||'';e.className='hint'+(err?' err':'')}
   /* session expirée, compte suspendu ou mot de passe changé ailleurs : retour à l'écran de connexion */
   function oops(e){
