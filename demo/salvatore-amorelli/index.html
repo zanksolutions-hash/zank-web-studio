@@ -317,7 +317,7 @@ body{padding-bottom:44px}
   </div>
 </section>
 
-<!-- ============ BOUTIQUE (produits et prix d'exemple, à remplacer par ceux du salon) ============ -->
+<!-- ============ BOUTIQUE (produits gérés dans le tableau de bord, onglet Boutique) ============ -->
 <section id="boutique" class="shop">
   <div class="wrap">
     <div class="gal-head">
@@ -325,7 +325,7 @@ body{padding-bottom:44px}
       <p style="color:var(--muted);max-width:380px">Les produits que Salvatore utilise au fauteuil, à commander en ligne et à retirer au salon.</p>
     </div>
     <div class="shop-grid" id="shop"></div>
-    <p class="shop-note">Produits et prix d'exemple : ils seront remplacés par ceux du salon.</p>
+    
   </div>
 </section>
 <button class="cart-btn" id="cartBtn" type="button">Mon panier <span id="cartN">0</span></button>
@@ -337,11 +337,11 @@ body{padding-bottom:44px}
     <div id="lines"></div>
     <div class="total"><span>Total</span><b id="tot">0,00 €</b></div>
     <form id="order" style="padding:0;background:none;border-radius:0">
-      <label>Nom<input required autocomplete="name"></label>
-      <label>GSM<input type="tel" required autocomplete="tel"></label>
-      <label>Livraison<select><option>Retrait au salon (gratuit)</option><option>Envoi par la poste</option></select></label>
+      <label>Nom<input name="nom" required autocomplete="name"></label>
+      <label>Livraison<select name="livraison"><option value="retrait">Retrait au salon (gratuit)</option><option value="poste">Envoi par la poste</option></select></label>
       <button class="btn" type="submit">Payer la commande</button>
-      <p class="ok" hidden></p>
+      <p class="ok" hidden style="background:#f6ebe0;color:#6b4a1d"></p>
+      <p class="form-note">Paiement sécurisé par Stripe : Bancontact, carte, Apple Pay ou Google Pay. E-mail et GSM demandés au paiement.</p>
     </form>
   </aside>
 </div>
@@ -422,31 +422,43 @@ document.querySelectorAll('form[data-web3]').forEach(f=>f.addEventListener('subm
   e.preventDefault();const ok=f.querySelector('.ok');ok.textContent="Ceci est une maquette : le formulaire sera relié à votre boîte e-mail à la mise en ligne.";ok.hidden=false;
 }));
 
-const PRODS=[
- {id:'cire',cat:'Coiffage',nom:'Cire coiffante mate',txt:'Tenue forte, fini naturel, se lave facilement.',prix:16.9,ic:'jar'},
- {id:'huile',cat:'Barbe',nom:'Huile à barbe',txt:'Nourrit la barbe et calme les démangeaisons.',prix:19.9,ic:'drop'},
- {id:'baume',cat:'Barbe',nom:'Baume à barbe',txt:'Discipline et adoucit les barbes longues.',prix:18.5,ic:'jar'},
- {id:'shampoing',cat:'Soin',nom:'Shampooing cheveux et barbe',txt:'Doux, pour un usage de tous les jours.',prix:14.9,ic:'bottle'},
- {id:'peigne',cat:'Accessoire',nom:'Peigne à barbe',txt:'Bois naturel, dents fines et larges.',prix:9.9,ic:'comb'},
- {id:'bon',cat:'Bon cadeau',nom:'Bon cadeau Amorelli',txt:'Une coupe ou une barbe à offrir.',prix:25,ic:'gift'}
-];
-const eur=n=>n.toFixed(2).replace('.',',')+' €';
-let cart=JSON.parse(localStorage.getItem('amorelli-panier')||'{}');
-const shop=document.getElementById('shop');
-shop.innerHTML=PRODS.map(p=>`<div class="prod"><div class="pic"><svg class="ic"><use href="#i-${p.ic}"/></svg></div><small>${p.cat}</small><h3>${p.nom}</h3><p>${p.txt}</p><div class="prod-foot"><b>${eur(p.prix)}</b><button class="add" type="button" data-id="${p.id}">Ajouter</button></div></div>`).join('');
-const drawer=document.getElementById('drawer');
+// Boutique en ligne : produits et paiement par le serveur zank-rdv (dossier rdv-worker/, boutique.js)
+const API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://localhost:8790':'https://zank-rdv.zank-solutions.workers.dev',SITE='salvatore-amorelli';
+const eur=c=>(c/100).toFixed(2).replace('.',',')+' €',esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICONES={barbe:'drop',coiffage:'jar',soin:'bottle',accessoire:'comb','bon cadeau':'gift'};
+let PRODS=[],BQ=null,cart={};
+try{cart=JSON.parse(localStorage.getItem('amorelli-panier')||'{}')}catch{}
+const shop=document.getElementById('shop'),drawer=document.getElementById('drawer'),order=document.getElementById('order'),msg=order.querySelector('.ok');
 function save(){localStorage.setItem('amorelli-panier',JSON.stringify(cart));render()}
-function render(){
-  const ids=Object.keys(cart).filter(k=>cart[k]>0),n=ids.reduce((a,k)=>a+cart[k],0);
-  document.getElementById('cartN').textContent=n;document.getElementById('cartBtn').classList.toggle('on',n>0);
-  document.getElementById('lines').innerHTML=ids.length?ids.map(k=>{const p=PRODS.find(x=>x.id===k);return `<div class="line"><b>${p.nom}</b><span>${eur(p.prix*cart[k])}</span><div class="qty"><button type="button" data-m="${k}">−</button>${cart[k]}<button type="button" data-p="${k}">+</button></div></div>`}).join(''):'<p style="color:var(--muted)">Votre panier est vide.</p>';
-  document.getElementById('tot').textContent=eur(ids.reduce((a,k)=>a+PRODS.find(x=>x.id===k).prix*cart[k],0));
+function dessiner(){
+  shop.innerHTML=PRODS.length?PRODS.map(p=>`<div class="prod"><div class="pic"${p.photo?` style="background:url('${p.photo}') center/cover"`:''}>${p.photo?'':`<svg class="ic"><use href="#i-${ICONES[(p.categorie||'').toLowerCase()]||'jar'}"/></svg>`}</div><small>${esc(p.categorie||'')}</small><h3>${esc(p.nom)}</h3><p>${esc(p.description||'')}</p><div class="prod-foot"><b>${eur(p.prix)}</b>${p.epuise?'<span style="color:var(--muted);font-size:14px">Épuisé</span>':`<button class="add" type="button" data-id="${p.id}">Ajouter</button>`}</div></div>`).join(''):'<p style="color:var(--muted)">Les produits arrivent bientôt.</p>';
+  const poste=order.querySelector('[name=livraison] option[value=poste]');if(poste&&BQ)poste.textContent='Envoi par la poste (+ '+eur(BQ.fraisPoste)+')';
 }
-shop.addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;save();b.textContent='Ajouté';b.classList.add('ok');setTimeout(()=>{b.textContent='Ajouter';b.classList.remove('ok')},1200)});
-drawer.addEventListener('click',e=>{const t=e.target;if(t.dataset.close!==undefined){drawer.classList.remove('on');document.body.style.overflow=''}if(t.dataset.p){cart[t.dataset.p]++;save()}if(t.dataset.m){cart[t.dataset.m]--;save()}});
+function render(){
+  for(const k of Object.keys(cart))if(!PRODS.some(p=>String(p.id)===k&&!p.epuise))delete cart[k];
+  const ids=Object.keys(cart).filter(k=>cart[k]>0),n=ids.reduce((a,k)=>a+cart[k],0),prod=k=>PRODS.find(x=>String(x.id)===k);
+  const poste=order.elements.livraison.value==='poste'&&BQ?BQ.fraisPoste:0,st=ids.reduce((a,k)=>a+prod(k).prix*cart[k],0);
+  document.getElementById('cartN').textContent=n;document.getElementById('cartBtn').classList.toggle('on',n>0);
+  document.getElementById('lines').innerHTML=ids.length?ids.map(k=>`<div class="line"><b>${esc(prod(k).nom)}</b><span>${eur(prod(k).prix*cart[k])}</span><div class="qty"><button type="button" data-m="${k}" aria-label="Retirer un">−</button>${cart[k]}<button type="button" data-p="${k}" aria-label="Ajouter un">+</button></div></div>`).join('')+(poste?`<div class="line"><span>Envoi par la poste</span><span>${eur(poste)}</span></div>`:''):'<p style="color:var(--muted)">Votre panier est vide.</p>';
+  document.getElementById('tot').textContent=eur(ids.length?st+poste:0);
+}
+fetch(API+'/boutique?site='+SITE).then(r=>r.json()).then(d=>{BQ=d;PRODS=d.produits||[];if(!d.ouverte)PRODS=[];dessiner();render()}).catch(()=>{shop.innerHTML='<p style="color:var(--muted)">La boutique est momentanément indisponible.</p>'});
+shop.addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;cart[b.dataset.id]=Math.min(20,(cart[b.dataset.id]||0)+1);save();b.textContent='Ajouté';b.classList.add('ok');setTimeout(()=>{b.textContent='Ajouter';b.classList.remove('ok')},1200)});
+drawer.addEventListener('click',e=>{const t=e.target;if(t.dataset.close!==undefined){drawer.classList.remove('on');document.body.style.overflow=''}if(t.dataset.p){cart[t.dataset.p]=Math.min(20,cart[t.dataset.p]+1);save()}if(t.dataset.m){cart[t.dataset.m]--;save()}});
 document.getElementById('cartBtn').addEventListener('click',()=>{drawer.classList.add('on');document.body.style.overflow='hidden'});
-document.getElementById('order').addEventListener('submit',e=>{e.preventDefault();const ok=e.target.querySelector('.ok');ok.textContent="Ceci est une maquette : le paiement en ligne (Bancontact, carte) sera branché à la mise en ligne.";ok.hidden=false});
-render();
+order.elements.livraison.addEventListener('change',render);
+order.addEventListener('submit',async e=>{
+  e.preventDefault();const b=order.querySelector('button[type=submit]');msg.hidden=true;
+  const articles=Object.keys(cart).filter(k=>cart[k]>0).map(k=>({id:Number(k),qte:cart[k]}));
+  if(!articles.length){msg.textContent='Votre panier est vide.';msg.hidden=false;return}
+  b.disabled=true;b.textContent='Redirection vers le paiement…';
+  try{
+    const r=await fetch(API+'/boutique/commande',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({site:SITE,nom:order.elements.nom.value,livraison:order.elements.livraison.value,articles,retour:location.href.split('#')[0]+'#boutique'})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!d.url)throw new Error(d.erreur||'Le paiement ne répond pas. Réessayez dans un instant.');
+    cart={};localStorage.setItem('amorelli-panier','{}');location.href=d.url;
+  }catch(x){msg.textContent=x.message;msg.hidden=false;b.disabled=false;b.textContent='Payer la commande'}
+});
 document.getElementById('y').textContent=new Date().getFullYear();
 </script>
 <div class="demo-bar" role="note"><span class="long">Maquette de démonstration réalisée pour Barbershop Amorelli par Zank Solutions. Ce n'est pas le site officiel.</span><span class="short">Maquette de démo, non officielle ·</span> <a href="https://webstudio.zanksolutions.be" target="_blank" rel="noopener">webstudio.zanksolutions.be</a></div>
