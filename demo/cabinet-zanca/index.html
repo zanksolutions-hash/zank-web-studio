@@ -745,11 +745,12 @@ h1,h2,h3,.big,.brand,.plate strong,.hours caption,footer b,.map .over b{font-fea
 
   // Horaires : met en avant le jour en cours
   var day=new Date().getDay();
-  var row=day?document.querySelectorAll('.hours tbody tr')[day-1]:null;
-  if(row){
+  [].forEach.call(document.querySelectorAll('.hours tbody'),function(tb){
+    var row=day?tb.rows[day-1]:null;
+    if(!row)return;
     row.className='today';
     row.querySelector('th').insertAdjacentHTML('beforeend','<small>aujourd\'hui</small>');
-  }
+  });
 
   if(!still&&matchMedia('(hover:hover)').matches){
     [].forEach.call(document.querySelectorAll('.plate'),function(p){
