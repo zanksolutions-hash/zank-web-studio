@@ -453,7 +453,7 @@ h1,h2,h3,.big,.brand,.plate strong,.hours caption,footer b,.map .over b{font-fea
       <div class="pros" role="group" aria-label="Professionnel de santé">
         <button class="pro" type="button" data-pro="zanca" aria-pressed="true"><span class="pro-pic"><img src="dr-zanca.jpg" width="900" height="900" alt=""></span><span class="pro-txt"><b>Dr Lucas Zanca</b><span>Médecin généraliste</span></span></button>
         <button class="pro" type="button" data-pro="putton" aria-pressed="false"><span class="pro-pic"><svg viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="74" r="46"/><path d="M12 220c0-52 39-86 88-86s88 34 88 86z"/></svg></span><span class="pro-txt"><b>Dr Charline Putton</b><span>Médecin généraliste</span></span></button>
-        <button class="pro" type="button" data-pro="cannistraro" aria-pressed="false"><span class="pro-pic"><svg viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="74" r="46"/><path d="M12 220c0-52 39-86 88-86s88 34 88 86z"/></svg></span><span class="pro-txt"><b>M. Dario Cannistraro</b><span>Kinésithérapeute</span></span></button>
+        <button class="pro" type="button" data-pro="cannistraro" aria-pressed="false"><span class="pro-pic"><img src="dario-cannistraro.webp" width="900" height="900" alt=""></span><span class="pro-txt"><b>M. Dario Cannistraro</b><span>Kinésithérapeute</span></span></button>
       </div>
     </div>
     <div class="pro-panel" data-panel="zanca" tabindex="-1">
@@ -487,9 +487,19 @@ h1,h2,h3,.big,.brand,.plate strong,.hours caption,footer b,.map .over b{font-fea
     </div>
     <div class="pro-panel" data-panel="cannistraro" tabindex="-1" hidden>
       <div class="block">
-        <h2>Horaires de M. Cannistraro</h2>
-        <ul class="rows">
-          <li class="row"><b>Au cabinet à Manage</b><span>L'après-midi, de 13h à 20h, sur rendez-vous</span></li>
+        <table class="hours">
+          <caption>Horaires de M. Cannistraro</caption>
+          <thead><tr><th scope="col">Jour</th><th scope="col">Matin</th><th scope="col">Après-midi</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Lundi</th><td>–</td><td>13:00 – 20:00</td></tr>
+            <tr><th scope="row">Mardi</th><td>–</td><td>13:00 – 20:00</td></tr>
+            <tr><th scope="row">Mercredi</th><td>–</td><td>13:00 – 20:00</td></tr>
+            <tr><th scope="row">Jeudi</th><td>–</td><td>13:00 – 20:00</td></tr>
+            <tr><th scope="row">Vendredi</th><td>–</td><td>13:00 – 20:00</td></tr>
+          </tbody>
+        </table>
+        <ul class="rows" style="margin-top:28px">
+          <li class="row"><b>Au cabinet à Manage</b><span>Sur rendez-vous</span></li>
           <li class="row"><b>À domicile</b><span>Région de Manage, de La Louvière et leurs environs</span></li>
           <li class="row"><b>Rendez-vous</b><span><a href="tel:+32479269098">0479 26 90 98</a> · <a href="mailto:dc.kine@hotmail.com">dc.kine@hotmail.com</a></span></li>
         </ul>
@@ -516,13 +526,13 @@ h1,h2,h3,.big,.brand,.plate strong,.hours caption,footer b,.map .over b{font-fea
       <p>Son objectif est de vous aider à retrouver votre mobilité, à soulager vos douleurs et à améliorer votre autonomie ainsi que votre qualité de vie, grâce à une prise en charge individualisée.</p>
       <h3 style="margin-top:34px">Consultations au cabinet et soins à domicile</h3>
       <ul class="rows">
-        <li class="row"><b>Au cabinet à Manage</b><span>L'après-midi, de 13h à 20h, sur rendez-vous</span></li>
+        <li class="row"><b>Au cabinet à Manage</b><span>Du lundi au vendredi, de 13h à 20h, sur rendez-vous</span></li>
         <li class="row"><b>À domicile</b><span>Région de Manage, de La Louvière et leurs environs</span></li>
       </ul>
       <h3 style="margin-top:34px">Informations et prise de rendez-vous</h3>
       <p>Téléphone : <a href="tel:+32479269098">0479 26 90 98</a><br>E-mail : <a href="mailto:dc.kine@hotmail.com">dc.kine@hotmail.com</a></p>
     </div>
-    <div class="btns"><a class="btn" href="tel:+32479269098">Appeler le 0479 26 90 98</a> <a class="btn alt" href="#equipe">Toute l'équipe</a></div>
+    <div class="btns"><a class="btn" href="tel:+32479269098">Appeler le 0479 26 90 98</a> <a class="btn alt" href="#consultations" data-pro="cannistraro">Voir les horaires</a> <a class="btn alt" href="#equipe">Toute l'équipe</a></div>
   </div>
 </section>
 
@@ -553,14 +563,14 @@ h1,h2,h3,.big,.brand,.plate strong,.hours caption,footer b,.map .over b{font-fea
         </ul>
       </article>
       <article class="card">
-        <figure class="avatar"><svg viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="74" r="46"/><path d="M12 220c0-52 39-86 88-86s88 34 88 86z"/></svg><span class="todo">[photo à fournir]</span></figure>
+        <figure class="avatar"><img src="dario-cannistraro.webp" width="900" height="900" alt="Portrait de M. Dario Cannistraro" loading="lazy"></figure>
         <h2>M. Dario Cannistraro</h2>
         <p>Kinésithérapeute. <a href="#kine">Voir ses soins</a></p>
         <ul class="rows block" style="margin-top:20px">
           <li class="row"><b>Téléphone</b><span><a href="tel:+32479269098">0479 26 90 98</a></span></li>
           <li class="row"><b>E-mail</b><span><a href="mailto:dc.kine@hotmail.com">dc.kine@hotmail.com</a></span></li>
           <li class="row"><b>Rendez-vous</b><span>Par téléphone ou par e-mail</span></li>
-          <li class="row"><b>Horaires</b><span>L'après-midi, de 13h à 20h, sur rendez-vous</span></li>
+          <li class="row"><b>Horaires</b><span><a href="#consultations" data-pro="cannistraro">Voir les horaires</a></span></li>
         </ul>
       </article>
     </div>
