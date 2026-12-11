@@ -1,5 +1,5 @@
 // Données partagées entre le site (rendez-vous) et l'agenda. Maquette : stockage dans le navigateur, clientes fictives. Soins de la carte de l'institut, durées indicatives à confirmer.
-const CLE='linstitut-by-rl-v1';
+const CLE='linstitut-by-rl-v2';
 const PAS=15;
 // Soins sans prix (à compléter). Durées et horaires indicatifs, à confirmer.
 const CATS=[['pmu','Maquillage permanent'],['visage','Soins visage'],['corps','Renata França'],['regard','Cils & regard'],['mains','Mains & pieds'],['epil','Épilation au sucre']];
@@ -58,6 +58,7 @@ const actif=r=>r.statut!=='ann';
 
 function ouvre(n){let d=new Date(),k=0,s=n<0?-1:1;while(true){if(HORAIRES[d.getDay()]){if(k===Math.abs(n))return iso(d);k++}d.setDate(d.getDate()+s)}}
 
+const courriel=n=>n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ /g,'.')+'@example.com';
 function demo(){
   const C=[['Sarah Lejeune','0475 21 33 48'],['Julie Hansen','0478 55 12 09'],['Laura Moreau','0496 40 71 22'],['Céline Renard','0473 18 92 64'],
     ['Amandine Collin','0471 66 03 57'],['Nathalie Dethier','0479 30 44 81'],['Elodie Lambert','0497 12 58 36'],['Sophie Grégoire','0474 81 27 90'],
@@ -65,9 +66,9 @@ function demo(){
   const P=[[0,'09:00','powder',0],[0,'11:45','eclat',1],[0,'14:00','manuvp',2],[0,'15:15','lift',3],[1,'09:00','drainage',4],[1,'10:15','lipblush',5],[1,'14:30','cils',6],
     [2,'09:00','retouche',7],[2,'10:30','micro',8],[2,'14:00','sourcils',2],[3,'07:30','maq',9],[3,'09:00','acryr',3],[4,'09:30','age',1],
     [-1,'09:00','blading',10],[-1,'14:00','essential',11],[-2,'10:00','manu',2],[-2,'15:00','mface',4],[-3,'09:00','pedi',6]];
-  const rdv=P.map(([j,h,s,c])=>({id:uid(),date:ouvre(j),heure:h,soin:s,duree:soin(s).duree,nom:C[c][0],tel:C[c][1],note:j===0&&c===0?'Première séance, sourcils clairs':'',statut:j<0?(c===11?'abs':'fin'):'ok',cree:Date.now()}));
+  const rdv=P.map(([j,h,s,c])=>({id:uid(),date:ouvre(j),heure:h,soin:s,duree:soin(s).duree,nom:C[c][0],tel:C[c][1],mail:courriel(C[c][0]),note:j===0&&c===0?'Première séance, sourcils clairs':'',statut:j<0?(c===11?'abs':'fin'):'ok',cree:Date.now()}));
   const hist=[[11,'powder',[-35]],[12,'lipblush',[-40]],[9,'blading',[-50]]];
-  hist.forEach(([c,s,js])=>js.forEach(j=>rdv.push({id:uid(),date:jour(j),heure:'09:00',soin:s,duree:soin(s).duree,nom:C[c][0],tel:C[c][1],note:'',statut:'fin',cree:0})));
+  hist.forEach(([c,s,js])=>js.forEach(j=>rdv.push({id:uid(),date:jour(j),heure:'09:00',soin:s,duree:soin(s).duree,nom:C[c][0],tel:C[c][1],mail:courriel(C[c][0]),note:'',statut:'fin',cree:0})));
   return{rdv};
 }
 function charger(){let d;try{d=JSON.parse(localStorage.getItem(CLE)||'null')}catch(e){}return d||demo()}

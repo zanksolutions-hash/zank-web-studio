@@ -142,6 +142,7 @@ h2 em,h1 em{font-style:italic;color:var(--nude)}
     <div><label>Heure</label><input type="time" name="heure" step="900" required></div>
     <div><label>Cliente</label><input name="nom" required></div>
     <div><label>GSM</label><input name="tel" inputmode="tel" required></div>
+    <div style="grid-column:1/-1"><label>E-mail</label><input name="mail" type="email"></div>
     <div style="grid-column:1/-1"><label>Note</label><textarea name="note" rows="2"></textarea></div>
     <div><label>Statut</label><select name="statut" id="sStat"></select></div>
   </div>
@@ -158,13 +159,15 @@ const tri=(a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure);
 const lundi=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return iso(x)};
 const ecart=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
 const sms=(t,txt)=>`sms:${telNorm(t).replace(/^0/,'+32')}?body=${encodeURIComponent(txt)}`;
+const mail=(o,sujet,txt)=>o.mail?`mailto:${o.mail}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(txt)}`:sms(o.tel,txt);
+const mailLib=o=>o.mail?'E-mail':'SMS';
 const prenom=n=>n.split(' ')[0];
 const txtRappel=r=>`Bonjour ${prenom(r.nom)}, petit rappel de votre rendez-vous ${r.date===jour(1)?'demain':'le '+fmtDate(r.date)} à ${fmtH(r.heure)} à L\'institut by RL, rue de la Motte 4 à Glons. Tout désistement au moins 48 h avant, merci. À bientôt, Rachel`;
 const txtRelance=c=>`Bonjour ${prenom(c.nom)}, votre maquillage permanent date d\'il y a un mois : c\'est le moment de la retouche pour un résultat parfait. Réservez ici : ${new URL('./#rdv',location.href).href} À bientôt, Rachel`;
 
 // Regroupe par cliente (GSM)
 function clientes(){
-  const m={};D.rdv.forEach(r=>{const k=telNorm(r.tel);(m[k]=m[k]||{nom:r.nom,tel:r.tel,rdv:[]}).rdv.push(r)});
+  const m={};D.rdv.forEach(r=>{const k=telNorm(r.tel);(m[k]=m[k]||{nom:r.nom,tel:r.tel,mail:'',rdv:[]}).rdv.push(r);if(r.mail)m[k].mail=r.mail});
   return Object.values(m).map(c=>{c.rdv.sort(tri);const venus=c.rdv.filter(r=>r.statut==='fin');
     const las=venus.filter(r=>soin(r.soin).cat==='pmu');
     c.visites=venus.length;c.total=venus.reduce((s,r)=>s+soin(r.soin).prix,0);c.abs=c.rdv.filter(r=>r.statut==='abs').length;
@@ -183,9 +186,9 @@ function rendre(){
     <div class="stat hl"><b>${rel.length}</b><small>retouches à proposer</small></div>
     <div class="stat"><b>${D.rdv.filter(r=>r.statut==='abs'&&r.date>=plus(auj,-30)).length}</b><small>absence ce mois-ci</small></div>`;
   nRap.textContent=rap.length;rapSub.textContent='Rendez-vous du '+fmtDate(prochainJour)+'.';
-  rappels.innerHTML=rap.length?rap.map(r=>`<div class="it"><div><b>${fmtH(r.heure)} · ${esc(r.nom)}</b><span class="m">${esc(soin(r.soin).nom)}</span></div><a class="btn s" href="${sms(r.tel,txtRappel(r))}">SMS</a></div>`).join(''):'<div class="vide">Aucun rendez-vous.</div>';
+  rappels.innerHTML=rap.length?rap.map(r=>`<div class="it"><div><b>${fmtH(r.heure)} · ${esc(r.nom)}</b><span class="m">${esc(soin(r.soin).nom)}</span></div><a class="btn s" href="${mail(r,'Rappel de votre rendez-vous',txtRappel(r))}">${mailLib(r)}</a></div>`).join(''):'<div class="vide">Aucun rendez-vous.</div>';
   nRel.textContent=rel.length;
-  relances.innerHTML=rel.length?rel.map(c=>`<div class="it"><div><b>${esc(c.nom)}</b><span class="m">${esc(c.zone)} · ${c.n} séance${c.n>1?'s':''} · il y a ${Math.round(ecart(c.dernierLaser,auj)/7)} sem.</span></div><a class="btn s" href="${sms(c.tel,txtRelance(c))}">SMS</a></div>`).join(''):'<div class="vide">Personne à relancer.</div>';
+  relances.innerHTML=rel.length?rel.map(c=>`<div class="it"><div><b>${esc(c.nom)}</b><span class="m">${esc(c.zone)} · ${c.n} séance${c.n>1?'s':''} · il y a ${Math.round(ecart(c.dernierLaser,auj)/7)} sem.</span></div><a class="btn s" href="${mail(c,'Votre retouche',txtRelance(c))}">${mailLib(c)}</a></div>`).join(''):'<div class="vide">Personne à relancer.</div>';
 
   document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===vueM));
   [bPrev,bAuj,bNext].forEach(b=>b.style.display=vueM==='cli'?'none':'');
@@ -203,7 +206,7 @@ function rendre(){
     titre.textContent='Clientes';
     const l=C.filter(c=>!q||(c.nom+' '+c.tel).toLowerCase().includes(q)).sort((a,b)=>a.nom.localeCompare(b.nom));
     vue.innerHTML=`<input class="q" id="qq" placeholder="Rechercher une cliente" value="${esc(q)}" style="margin-bottom:10px"><table><thead><tr><th>Cliente</th><th>Visites</th><th>Maquillage permanent</th><th>Prochain rendez-vous</th></tr></thead><tbody>${l.map(c=>`<tr>
-      <td><b>${esc(c.nom)}</b><div class="m"><a href="tel:${telNorm(c.tel)}">${esc(c.tel)}</a>${c.abs?` · ${c.abs} absence${c.abs>1?'s':''}`:''}</div></td>
+      <td><b>${esc(c.nom)}</b><div class="m"><a href="tel:${telNorm(c.tel)}">${esc(c.tel)}</a>${c.mail?` · <a href="mailto:${esc(c.mail)}">${esc(c.mail)}</a>`:''}${c.abs?` · ${c.abs} absence${c.abs>1?'s':''}`:''}</div></td>
       <td>${c.visites}</td>
       <td>${c.n?`${c.n} séance${c.n>1?'s':''}<div class="prog">${Array.from({length:8},(_,i)=>`<i class="${i<c.n?'on':''}"></i>`).join('')}</div><div class="m">${esc(c.zone)}</div>`:'<span class="m">–</span>'}</td>
       <td>${c.prochain?fmtCourt(c.prochain.date)+' à '+fmtH(c.prochain.heure)+`<div class="m">${esc(soin(c.prochain.soin).nom)}</div>`:'<span class="m">Aucun</span>'}</td></tr>`).join('')}</tbody></table>`;
@@ -214,11 +217,11 @@ function rendre(){
 
 function ligne(r){
   const s=soin(r.soin),fin=hh(min(r.heure)+r.duree);
-  const a=r.statut==='ok'?`<button class="btn s ok" data-a="fin" data-i="${r.id}">Venue</button><button class="btn s" data-a="abs" data-i="${r.id}">Absente</button><a class="btn s" href="${sms(r.tel,txtRappel(r))}">Rappel</a><button class="btn s" data-a="edit" data-i="${r.id}">Modifier</button><button class="btn s" data-a="ann" data-i="${r.id}">Annuler</button>`
+  const a=r.statut==='ok'?`<button class="btn s ok" data-a="fin" data-i="${r.id}">Venue</button><button class="btn s" data-a="abs" data-i="${r.id}">Absente</button><a class="btn s" href="${mail(r,'Rappel de votre rendez-vous',txtRappel(r))}">Rappel</a><button class="btn s" data-a="edit" data-i="${r.id}">Modifier</button><button class="btn s" data-a="ann" data-i="${r.id}">Annuler</button>`
     :`<button class="btn s" data-a="ok" data-i="${r.id}">Rétablir</button>`;
   return `<div class="rdv s-${r.statut}"><div class="h">${fmtH(r.heure)}<small>→ ${fmtH(fin)}</small></div>
     <div class="who"><b>${esc(r.nom)}</b><span class="tag t-${r.statut}">${STATUTS[r.statut]}</span>
-      <div class="m">${esc(s.nom)} · ${prixTxt(s)}</div><div class="m"><a href="tel:${telNorm(r.tel)}">${esc(r.tel)}</a></div>
+      <div class="m">${esc(s.nom)} · ${prixTxt(s)}</div><div class="m"><a href="tel:${telNorm(r.tel)}">${esc(r.tel)}</a>${r.mail?` · <a href="mailto:${esc(r.mail)}">${esc(r.mail)}</a>`:''}</div>
       ${r.note?`<div class="note">${esc(r.note)}</div>`:''}</div>
     <div class="acts">${a}</div></div>`;
 }
@@ -236,12 +239,12 @@ sStat.innerHTML=Object.entries(STATUTS).map(([k,v])=>`<option value="${k}">${v}<
 function ouvrir(r){
   edit=r||null;dTitre.textContent=r?'Modifier le rendez-vous':'Nouveau rendez-vous';
   const v=r||{soin:'eclat',date:cur,heure:'14:00',nom:'',tel:'',note:'',statut:'ok'};
-  for(const k of['soin','date','heure','nom','tel','note','statut'])fR.elements[k].value=v[k]||'';
+  for(const k of['soin','date','heure','nom','tel','mail','note','statut'])fR.elements[k].value=v[k]||'';
   dlg.showModal();
 }
 dlg.onclose=()=>{
   if(dlg.returnValue!=='ok')return;const f=fR.elements,v={};
-  for(const k of['soin','date','heure','nom','tel','note','statut'])v[k]=f[k].value.trim();
+  for(const k of['soin','date','heure','nom','tel','mail','note','statut'])v[k]=f[k].value.trim();
   v.duree=soin(v.soin).duree;
   if(edit)Object.assign(edit,v);else D.rdv.push({id:uid(),cree:Date.now(),...v});
   cur=v.date;vueM='jour';save();rendre();toastT('Enregistré');

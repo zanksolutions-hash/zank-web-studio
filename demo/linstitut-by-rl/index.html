@@ -211,6 +211,7 @@ h2 em,h1 em{font-style:italic;color:var(--nude)}
         <form id="fRdv" class="grid2">
           <div><label for="nom">Prénom et nom</label><input id="nom" autocomplete="name" required></div>
           <div><label for="tel">GSM</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="0470 12 34 56" required></div>
+          <div style="grid-column:1/-1"><label for="mail">E-mail (pour le rappel)</label><input id="mail" type="email" autocomplete="email" placeholder="prenom@exemple.be" required></div>
           <div style="grid-column:1/-1"><label for="note">Une précision, une première visite ? (facultatif)</label><textarea id="note"></textarea></div>
           <label class="ck" style="grid-column:1/-1"><input type="checkbox" id="cgv" required>J'ai noté qu'une annulation se fait au moins 48 h à l'avance, sinon le soin est facturé.</label>
         </form>
@@ -287,11 +288,11 @@ function valider(){
   if(telNorm(tel.value).length<9){tel.focus();return alert('Numéro de GSM incomplet.')}
   D=charger();const s=soin(sel.soin);
   if(!creneaux(D,sel.date,s.duree).includes(sel.heure)){alert('Ce créneau vient d\'être pris, choisissez-en un autre.');sel.heure=null;return rendre()}
-  const r={id:uid(),date:sel.date,heure:sel.heure,soin:s.id,duree:s.duree,nom:nom.value.trim(),tel:tel.value.trim(),note:note.value.trim(),statut:'ok',cree:Date.now()};
+  const r={id:uid(),date:sel.date,heure:sel.heure,soin:s.id,duree:s.duree,nom:nom.value.trim(),tel:tel.value.trim(),mail:mail.value.trim(),note:note.value.trim(),statut:'ok',cree:Date.now()};
   D.rdv.push(r);enregistrer(D);
   fini=`<div class="panel done" style="grid-column:1/-1;background:#fff"><div class="eyebrow">C'est réservé</div><h3 style="font-size:40px">À très bientôt</h3>
     <p style="font-size:17px">${esc(s.nom)}<br><b>${fmtDate(r.date)} à ${fmtH(r.heure)}</b></p>
-    <p style="color:var(--mut)">Rue de la Motte 4, 4690 Glons.<br>Un rappel vous sera envoyé la veille au ${esc(r.tel)}.</p>
+    <p style="color:var(--mut)">Rue de la Motte 4, 4690 Glons.<br>Un rappel vous sera envoyé la veille par e-mail à ${esc(r.mail)}.</p>
     
     <button class="btn l" onclick="fini=null;sel={soin:null,date:null,heure:null};rendre()">Nouvelle réservation</button></div>`;
   rendre();book.scrollIntoView({behavior:'smooth'});
