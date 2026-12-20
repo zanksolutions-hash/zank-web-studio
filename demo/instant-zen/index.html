@@ -202,29 +202,8 @@ h2 em,h1 em{font-style:italic;color:var(--nude)}
 <section id="rdv"><div class="w">
   <div class="eyebrow">Réservation en ligne</div>
   <h2>Réservez <em>votre moment</em></h2>
-  <div class="book" id="book">
-    <div class="panel">
-      <div class="step"><b><i>1</i>Votre soin</b><div class="tabs" id="tabsCat"></div><div class="chips" id="chSoins"></div><div id="prep"></div></div>
-      <div class="step"><b><i>2</i>Le jour</b><div class="days" id="chJours"></div></div>
-      <div class="step"><b><i>3</i>L'heure</b><div class="slots" id="chHeures"><span class="vide">Choisissez d'abord un jour.</span></div></div>
-      <div class="step"><b><i>4</i>Vos coordonnées</b>
-        <form id="fRdv" class="grid2">
-          <div><label for="nom">Prénom et nom</label><input id="nom" autocomplete="name" required></div>
-          <div><label for="tel">GSM</label><input id="tel" inputmode="tel" autocomplete="tel" placeholder="06 12 34 56 78" required></div>
-          <div style="grid-column:1/-1"><label for="mail">E-mail (pour le rappel)</label><input id="mail" type="email" autocomplete="email" placeholder="prenom@exemple.fr" required></div>
-          <div style="grid-column:1/-1"><label for="note">Une précision, une première visite ? (facultatif)</label><textarea id="note"></textarea></div>
-          <label class="ck" style="grid-column:1/-1"><input type="checkbox" id="cgv" required>J'ai noté qu'une annulation se fait au moins 24 h à l'avance.</label>
-        </form>
-      </div>
-    </div>
-    <div class="panel recap" id="recap"></div>
-  </div>
-</div></section>
-
-<section id="gerer" style="padding-top:0;background:var(--card)"><div class="w gerer">
-  <div><div class="eyebrow">Mon rendez-vous</div><h2>Un <em>empêchement</em> ?</h2>
-    <p style="color:var(--mut)">Retrouvez vos rendez-vous avec votre GSM. Merci d'annuler au moins 24 h à l'avance pour libérer la place.</p></div>
-  <div><form id="fGerer" style="display:flex;gap:8px"><input id="gsmG" inputmode="tel" placeholder="Votre GSM" required><button class="btn">Voir</button></form><div id="mesRdv"></div></div>
+  <p class="lead" style="color:var(--mut);max-width:560px">Choisissez votre soin et un horaire libre : votre rendez-vous est confirmé tout de suite, par e-mail.</p>
+  <form data-web3></form>
 </div></section>
 
 <section id="infos"><div class="w">
@@ -256,63 +235,7 @@ carte.innerHTML=CATS.map(([k,n])=>`<div class="cat"><h3>${n}</h3><p>${DESC[k]}</
 const plage=d=>{const h=HORAIRES[d];return h?h.map(([a,b])=>fmtH(a)+' – '+fmtH(b)).join(' · '):'Fermé'};
 tH.innerHTML=[1,2,3,4,5,6,0].map(d=>`<tr class="${d===new Date().getDay()?'auj':''}"><td>${JOURS[d]}</td><td>${plage(d)}</td></tr>`).join('');
 
-let D=charger(),cat='visage',sel={soin:null,date:null,heure:null},fini=null;
-const BOOK=book.innerHTML;
-function rendre(){
-  if(fini){book.innerHTML=fini;return}
-  if(!document.getElementById('chSoins'))book.innerHTML=BOOK;
-  tabsCat.innerHTML=CATS.map(([k,n])=>`<button type="button" class="tab ${cat===k?'on':''}" data-c="${k}">${n}</button>`).join('');
-  chSoins.innerHTML=SOINS.filter(s=>s.cat===cat).map(s=>`<button type="button" class="chip ${sel.soin===s.id?'on':''}" data-s="${s.id}"><span>${esc(s.nom)}</span><span>${prixTxt(s)}</span></button>`).join('');
-  prep.innerHTML=sel.soin&&soin(sel.soin).cat==='modelage'?'<div class="prep"><b>Modelage :</b> signalez une grossesse ou un problème de circulation dans la précision ci-dessous.</div>':'';
-  const dur=sel.soin?soin(sel.soin).duree:30;
-  const js=[];for(let i=0;i<35&&js.length<12;i++){const d=jour(i);if(HORAIRES[new Date(d+'T12:00').getDay()])js.push(d)}
-  chJours.innerHTML=js.map(d=>{const n=creneaux(D,d,dur).length,dt=new Date(d+'T12:00');
-    return `<button type="button" class="day ${sel.date===d?'on':''}" data-d="${d}" ${n?'':'disabled'}><small>${dt.toLocaleDateString('fr-BE',{weekday:'short'})}</small><b>${dt.getDate()}</b><small>${n?dt.toLocaleDateString('fr-BE',{month:'short'}):'complet'}</small></button>`}).join('');
-  if(sel.date){const c=creneaux(D,sel.date,dur);if(!c.includes(sel.heure))sel.heure=null;
-    chHeures.innerHTML=c.length?c.map(h=>`<button type="button" class="slot ${sel.heure===h?'on':''}" data-h="${h}">${fmtH(h)}</button>`).join(''):'<span class="vide">Plus de place ce jour-là.</span>'}
-  const s=sel.soin&&soin(sel.soin),ok=sel.soin&&sel.date&&sel.heure;
-  recap.innerHTML=`<h3 style="font-size:28px;margin-bottom:16px">Votre réservation</h3><dl>
-    <div><dt>Soin</dt><dd>${s?esc(s.nom):'–'}</dd></div>
-    <div><dt>Durée</dt><dd>${s?prixTxt(s):'–'}</dd></div>
-    <div><dt>Date</dt><dd>${sel.date?fmtDate(sel.date):'–'}${sel.heure?' à '+fmtH(sel.heure):''}</dd></div></dl>
-    <button class="btn" id="bValider" ${ok?'':'disabled'}>Confirmer</button>
-    <p>Paiement sur place.</p>`;
-  tabsCat.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cat=b.dataset.c;rendre()});
-  chSoins.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sel.soin=b.dataset.s;rendre()});
-  chJours.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{sel.date=b.dataset.d;rendre()});
-  chHeures.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{sel.heure=b.dataset.h;rendre();if(innerWidth<900)recap.scrollIntoView({behavior:'smooth',block:'center'})});
-  bValider.onclick=valider;
-}
-function valider(){
-  if(!fRdv.reportValidity())return;
-  if(telNorm(tel.value).length<9){tel.focus();return alert('Numéro de GSM incomplet.')}
-  D=charger();const s=soin(sel.soin);
-  if(!creneaux(D,sel.date,s.duree).includes(sel.heure)){alert('Ce créneau vient d\'être pris, choisissez-en un autre.');sel.heure=null;return rendre()}
-  const r={id:uid(),date:sel.date,heure:sel.heure,soin:s.id,duree:s.duree,nom:nom.value.trim(),tel:tel.value.trim(),mail:mail.value.trim(),note:note.value.trim(),statut:'ok',cree:Date.now()};
-  D.rdv.push(r);enregistrer(D);
-  fini=`<div class="panel done" style="grid-column:1/-1;background:#fff"><div class="eyebrow">C'est réservé</div><h3 style="font-size:40px">À très bientôt</h3>
-    <p style="font-size:17px">${esc(s.nom)}<br><b>${fmtDate(r.date)} à ${fmtH(r.heure)}</b></p>
-    <p style="color:var(--mut)">8 rue de la République, Chéroy.<br>Un rappel vous sera envoyé la veille par e-mail à ${esc(r.mail)}.</p>
-    
-    <button class="btn l" onclick="fini=null;sel={soin:null,date:null,heure:null};rendre()">Nouvelle réservation</button></div>`;
-  rendre();book.scrollIntoView({behavior:'smooth'});
-}
-function mesRendezVous(){
-  const t=telNorm(gsmG.value);if(t.length<9){mesRdv.innerHTML='';return}
-  D=charger();
-  const l=D.rdv.filter(r=>telNorm(r.tel)===t&&r.date>=jour(0)&&r.statut==='ok').sort((a,b)=>(a.date+a.heure).localeCompare(b.date+b.heure));
-  mesRdv.innerHTML=l.length?l.map(r=>`<div class="res"><div><b>${fmtDate(r.date)} à ${fmtH(r.heure)}</b><br><span style="color:var(--mut)">${esc(soin(r.soin).nom)}</span></div>
-    <button class="btn l" style="padding:9px 16px" data-a="${r.id}">Annuler</button></div>`).join('')
-    :'<div class="res" style="color:var(--mut)">Aucun rendez-vous à venir avec ce numéro.</div>';
-  mesRdv.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const r=D.rdv.find(x=>x.id===b.dataset.a);
-    const h=(new Date(r.date+'T'+r.heure)-new Date())/36e5;
-    if(h<24&&!confirm('Votre rendez-vous a lieu dans moins de 24 h. Annuler quand même ?'))return;
-    if(h>=24&&!confirm('Annuler ce rendez-vous ?'))return;
-    r.statut='ann';enregistrer(D);mesRendezVous();rendre()});
-}
-fGerer.onsubmit=e=>{e.preventDefault();mesRendezVous()};
-addEventListener('storage',e=>{if(e.key===CLE){D=charger();rendre()}});
-rendre();
 </script>
+<script src="/demo/rdv-demo.js" data-site="instant-zen" defer></script>
 </body>
 </html>
