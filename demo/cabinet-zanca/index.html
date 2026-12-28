@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<!-- Nouvelle adresse : bascule dès que www.centremedicalmanage.be répond en https -->
+<script>
+(function(){
+  var neuf='https://www.centremedicalmanage.be/', i=new Image();
+  i.onload=function(){ location.replace(neuf+location.hash); };
+  i.src=neuf+'logo-cmm.png?t='+Date.now();
+})();
+</script>
 <!-- ============ À PERSONNALISER : référencement ============ -->
 <title>Centre Médical de Manage · Médecins généralistes et kinésithérapeute</title>
 <meta name="description" content="Centre Médical de Manage (CMM), rue Saint-Hubert 58G : médecins généralistes et kinésithérapeute, rendez-vous, horaires, garde et accès.">
