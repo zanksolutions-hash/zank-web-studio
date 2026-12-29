@@ -8,7 +8,7 @@
 <title>Energino Chauffage · Chauffage, pellets, climatisation et photovoltaïque à Binche</title>
 <meta name="description" content="Installateur en chauffage, sanitaire, ventilation, climatisation et photovoltaïque à Binche. Expert en chaudières et poêles à pellets, de l'étude à la mise en service.">
 <meta name="theme-color" content="#f4f1ea">
-<link rel="icon" href="../energino-chauffage/logo-droit.png">
+<link rel="icon" href="logo-droit.png">
 <link href="../../fonts/gf-085523b71e.css" rel="stylesheet">
 <style>
 :root{--papier:#f4f1ea;--encre:#15181c;--gris:#5c5f63;--cuivre:#b4632e;--cuivre-t:#94481b;--feu:#ee5a1f;--vert:#5eae2e;--ligne:#d8d2c6}
@@ -26,10 +26,24 @@ h2{font-size:clamp(42px,7vw,104px)}
 .btn.clair{background:transparent;box-shadow:inset 0 0 0 2px var(--encre)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--feu);outline-offset:3px}
 
-nav{position:sticky;top:0;z-index:50;background:var(--papier)}
+nav:not(.ruban){position:sticky;top:0;z-index:50;background:var(--papier)}
 nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:74px}
 nav img{height:56px;width:auto}
 nav .btn{padding:10px 18px;font-size:15px;white-space:nowrap}
+
+.droite{display:flex;align-items:center;gap:14px}
+.menu{position:relative}
+.menu summary{display:flex;align-items:center;gap:9px;min-height:46px;padding:0 12px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+.menu summary::-webkit-details-marker{display:none}
+.menu summary:hover{color:var(--cuivre-t)}
+.menu summary:focus-visible{outline:2px solid var(--feu);outline-offset:2px}
+.menu svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.chevron{width:12px;transition:transform .2s}
+.menu[open] .chevron{transform:rotate(180deg)}
+.barres{display:none;width:24px}
+.liste{position:absolute;right:0;top:calc(100% + 14px);width:290px;background:var(--encre);color:var(--papier);border-top:5px solid var(--vert);padding:8px 0;box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+.liste a{display:block;padding:12px 20px;font-weight:600;font-size:16px;text-decoration:none}
+.liste a:hover,.liste a:focus-visible{background:var(--feu);color:var(--encre);outline-offset:-3px}
 
 /* Le tuyau de cuivre traverse toute la page, derrière le contenu */
 main{position:relative;display:block}
@@ -40,27 +54,28 @@ main{position:relative;display:block}
 section,.hero,.ruban{position:relative;z-index:1}
 
 .hero{min-height:calc(100svh - 74px);display:flex;flex-direction:column;justify-content:center;padding:18px 0 40px;overflow:hidden}
-.nom{display:flex;align-items:flex-end;justify-content:center;font:400 clamp(70px,19.5vw,290px)/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.005em}
+.nom{display:flex;align-items:flex-end;justify-content:center;font:400 clamp(70px,min(19.5vw,34svh),290px)/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;letter-spacing:.005em}
 .nom .l{display:inline-block;overflow:hidden;padding-top:.04em}
 .nom .l > span{display:inline-block}
-.flamme{height:.84em;width:.34em;margin:0 .03em .06em;overflow:visible;transform-origin:50% 100%}
-.sous{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,4vw,56px);align-items:center;margin-top:clamp(14px,2.4vw,30px)}
-.sous h1{font-size:clamp(30px,4vw,58px)}
-.sous p{margin:14px 0 22px;font-size:clamp(17px,1.5vw,20px);color:#34373b;max-width:27em}
+.flamme{height:1.03em;width:.4em;margin:0 .01em .06em;overflow:visible;transform-origin:50% 100%}
+.sous{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,5vw,72px);align-items:start;margin-top:clamp(14px,2.4vw,30px)}
+.sous h1{font-size:clamp(38px,4.9vw,68px)}
+.sous p{margin:4px 0 22px;font-size:clamp(17px,1.5vw,20px);color:#34373b;max-width:27em}
+.sous p.suite{margin-top:-8px;font-size:17px;color:var(--gris)}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
-.van{overflow:hidden;aspect-ratio:16/8;border-radius:22px;background:var(--ligne)}
-.van img{width:100%;height:100%;object-fit:cover;object-position:60% 62%}
 
-.ruban{overflow:hidden;background:var(--encre);color:var(--papier);border-top:6px solid var(--vert);padding:12px 0}
+.ruban{overflow:hidden;background:var(--encre);color:var(--papier);border-top:6px solid var(--vert)}
 .ruban .pis{display:flex;width:max-content;font:400 clamp(24px,3vw,38px)/1 Anton,sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.ruban span{padding-right:44px;white-space:nowrap}
-.ruban i{font-style:normal;color:var(--feu);padding-right:44px}
+.ruban a{margin-right:44px;padding:12px 0;white-space:nowrap;text-decoration:none;transition:color .2s}
+.ruban a:hover,.ruban a:focus-visible{color:var(--feu)}
+.ruban a:focus-visible{outline-offset:-4px}
+.ruban i{padding-block:12px;font-style:normal;color:var(--feu);padding-right:44px}
 
 .phrase{padding:clamp(90px,14vw,190px) 0}
 .phrase p{margin:0;font:400 clamp(34px,6vw,88px)/1.1 Anton,sans-serif;text-transform:uppercase}
 .phrase .m{display:inline-block;margin-right:.24em}
 
-/* Les métiers défilent à l'horizontale pendant que la page est tenue */
+/* Les solutions défilent à l'horizontale pendant que la page est tenue */
 .horiz{background:var(--encre);color:var(--papier)}
 .tenu{padding:clamp(50px,7vw,90px) 0}
 .entete{display:flex;justify-content:space-between;align-items:baseline;gap:20px;width:min(1180px,100% - 56px);margin:0 auto 18px}
@@ -79,7 +94,8 @@ section,.hero,.ruban{position:relative;z-index:1}
 .photo{position:relative;overflow:hidden;aspect-ratio:4/3;background:#2a2d31;border-radius:22px}
 .photo img{width:116%;max-width:none;height:100%;object-fit:cover}
 .photo small{position:absolute;left:12px;bottom:12px;background:var(--papier);color:var(--encre);padding:3px 10px;font-size:13px;border-radius:99px}
-.pan h3{font-size:clamp(36px,5.2vw,76px)}
+.pan h3{font-size:clamp(34px,4.3vw,62px);overflow-wrap:break-word}
+.pan .btn{margin-top:22px}
 .pan p{margin:14px 0 0;color:#d6d3cc;font-size:clamp(16px,1.4vw,18px)}
 
 .chantier{padding:clamp(90px,12vw,170px) 0}
@@ -87,22 +103,26 @@ section,.hero,.ruban{position:relative;z-index:1}
 .chantier p{color:var(--gris);font-size:18px;margin:18px 0 0}
 .voile{overflow:hidden;aspect-ratio:4/3;border-radius:22px}
 .voile img{width:100%;height:100%;object-fit:cover}
-.fig{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:30px}
-.fig b{display:block;font:400 clamp(58px,8vw,112px)/1 Anton,sans-serif;color:var(--cuivre-t)}
-.fig > div > span{font-weight:500;font-size:15px}
+.chantier p.fort{color:var(--encre);font-weight:700;font-size:20px}
+.chantier h2{font-size:clamp(40px,5vw,72px)}
 
 .etapes{padding-bottom:clamp(90px,12vw,170px)}
 .trois{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,30px);margin-top:clamp(30px,5vw,50px)}
 .trois div{background:var(--papier);border-top:5px solid var(--cuivre);padding:18px 4px}
 .trois b{font:400 54px/1 Anton,sans-serif;color:var(--feu)}
-.trois h3{font-size:30px;margin:8px 0}
+.trois h3{font-size:30px;margin:10px 0 12px;line-height:1.12}
+.chapo{margin:18px 0 0;font-size:clamp(18px,1.8vw,23px);color:#34373b}
 .trois p{margin:0;color:var(--gris)}
 
 .contact{background:var(--encre);color:var(--papier);padding:clamp(70px,10vw,130px) 0}
 .contact .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,80px);align-items:start}
 .contact .tag{color:#f0a273}
-.note{display:flex;align-items:center;gap:18px;margin:24px 0}
-.note b{font:400 96px/1 Anton,sans-serif;color:var(--feu)}
+.amorce{margin:20px 0 0;font-size:18px;color:#d6d3cc}
+.ref{font-size:clamp(24px,2.6vw,34px);margin-top:34px;line-height:1.15}
+.note{display:inline-flex;align-items:center;gap:18px;margin:16px 0 24px;text-decoration:none}
+.note u{text-underline-offset:4px}
+.contact h2{font-size:clamp(42px,5.6vw,84px)}
+.note b{font:400 72px/1 Anton,sans-serif;color:var(--feu)}
 .lignes{display:grid;gap:8px;font-size:20px;font-weight:500}
 .lignes a{overflow-wrap:anywhere}
 .lignes span{font-size:17px;font-weight:400;color:#d6d3cc}
@@ -112,6 +132,13 @@ label{display:grid;gap:5px;font-weight:700;font-size:14.5px}
 input,select,textarea{width:100%;padding:12px 14px;border:1px solid #a9a397;background:#fff;color:var(--encre);font:400 16px Manrope,sans-serif}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--cuivre-t);outline-offset:1px}
 .ok{background:#fbe7dc;padding:12px 14px;font-size:15px;margin:0}
+.avis{background:#e9e4d9;padding:clamp(70px,10vw,130px) 0}
+.cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start;margin:clamp(28px,4vw,46px) 0 30px}
+.cartes blockquote{margin:0;background:var(--papier);padding:26px;border-radius:18px}
+.cartes p{margin:12px 0 0}
+.cartes footer{all:unset;display:block;margin-top:18px;font-weight:700}
+.cartes small{display:block;font-weight:400;font-size:14px;color:var(--gris)}
+.etoiles{color:var(--feu);font-size:20px;letter-spacing:.12em}
 footer{background:var(--encre);color:#d6d3cc;border-top:1px solid #33363a;padding:34px 0 70px;font-size:15px;position:relative;z-index:1}
 footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
 footer b{display:block;font:400 26px/1.1 Anton,sans-serif;text-transform:uppercase;color:var(--papier);margin-bottom:6px;letter-spacing:.01em}
@@ -127,8 +154,8 @@ footer .bas{grid-column:1 / -1;border-top:1px solid #33363a;padding-top:14px;fon
 @media (max-width:900px){
   .sous,.chantier .wrap,.contact .wrap{grid-template-columns:1fr}
   .pan{grid-template-columns:1fr}
-  .pan h3{font-size:clamp(34px,10vw,60px)}
-  .trois{grid-template-columns:1fr}
+  .pan h3{font-size:clamp(32px,9vw,60px)}
+  .trois,.cartes{grid-template-columns:1fr}
   footer .wrap{grid-template-columns:1fr 1fr}
   footer .wrap > div:first-child{grid-column:1 / -1}
 }
@@ -137,10 +164,12 @@ footer .bas{grid-column:1 / -1;border-top:1px solid #33363a;padding-top:14px;fon
   .wrap,.entete{width:calc(100% - 44px)}
   nav .wrap{height:66px}
   nav img{height:48px}
+  .droite{gap:6px}
+  .menu{position:static}.menu summary span,.chevron{display:none}.barres{display:block}
+  .liste{left:0;right:0;top:100%;width:auto}.liste a{padding:14px 22px;font-size:17px}
   footer .wrap{grid-template-columns:1fr}
   #cuivre{stroke-width:5}
   .hero{min-height:calc(100svh - 66px);justify-content:flex-start;padding-top:20px}
-  .van{aspect-ratio:16/10}
   .demo-bar{padding:7px 12px;font-size:11.5px;gap:6px}.demo-bar .long{display:none}
 }
 @media (min-width:641px){.demo-bar .short{display:none}}
@@ -150,8 +179,14 @@ footer .bas{grid-column:1 / -1;border-top:1px solid #33363a;padding-top:14px;fon
 <body>
 <nav>
   <div class="wrap">
-    <a href="#"><img src="../energino-chauffage/logo-droit.png" alt="Energino"></a>
-    <a class="btn" href="tel:+32499356398">0499 35 63 98</a>
+    <a href="#"><img src="logo-droit.png" alt="Energino"></a>
+    <div class="droite">
+      <details class="menu" id="menu">
+        <summary aria-label="Nos solutions"><span>Nos solutions</span><svg class="chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5"/></svg><svg class="barres" viewBox="0 0 22 16" aria-hidden="true"><path d="M1 2H21M1 8H21M1 14H21"/></svg></summary>
+        <div class="liste"><a href="chaudieres-pellets.html">Chaudières à pellets</a><a href="poeles-pellets.html">Poêles à pellets</a><a href="plomberie-sanitaire.html">Plomberie et sanitaire</a><a href="climatisation.html">Climatisation</a><a href="installations-completes.html">Installations complètes</a><a href="panneaux-photovoltaiques.html">Panneaux photovoltaïques</a></div>
+      </details>
+      <a class="btn" href="tel:+32499356398">0499 35 63 98</a>
+    </div>
   </div>
 </nav>
 
@@ -165,30 +200,31 @@ footer .bas{grid-column:1 / -1;border-top:1px solid #33363a;padding-top:14px;fon
       <span class="l" aria-hidden="true"><span>N</span></span><span class="l" aria-hidden="true"><span>O</span></span>
     </p>
     <div class="wrap sous">
+      <h1>Votre confort, notre <span style="white-space:nowrap">savoir-faire.</span></h1>
       <div class="texte">
-        <h1>De l'étude à la mise en service.</h1>
-        <p>Chauffage, pellets, climatisation, sanitaire, ventilation et photovoltaïque, à Binche et environs.</p>
-        <div class="ctas"><a class="btn" href="#contact">Demander un devis</a><a class="btn clair" href="#metiers">Voir les métiers</a></div>
+        <p>Spécialiste des installations de chauffage, plomberie, climatisation, ventilation et énergies renouvelables à Binche et dans les environs.</p>
+        <p class="suite">Pour votre nouvelle construction ou votre rénovation, nous vous accompagnons de l'étude de votre projet jusqu'à sa mise en service, avec une exigence de qualité à chaque étape.</p>
+        <div class="ctas"><a class="btn" href="#contact">Demander un devis</a><a class="btn clair" href="#solutions">Découvrir nos solutions</a></div>
       </div>
-      <div class="van"><img src="../energino-chauffage/camionnette.jpg" alt="La camionnette Energino"></div>
     </div>
   </header>
 
-  <div class="ruban" aria-hidden="true"><div class="pis" id="pis"><span>Chauffage</span><i>/</i><span>Pellets</span><i>/</i><span>Climatisation</span><i>/</i><span>Sanitaire</span><i>/</i><span>Ventilation</span><i>/</i><span>Tubage</span><i>/</i><span>Photovoltaïque</span><i>/</i><span>Chauffage</span><i>/</i><span>Pellets</span><i>/</i><span>Climatisation</span><i>/</i><span>Sanitaire</span><i>/</i><span>Ventilation</span><i>/</i><span>Tubage</span><i>/</i><span>Photovoltaïque</span><i>/</i></div></div>
+  <nav class="ruban" aria-label="Accès rapide aux solutions"><div class="pis" id="pis"><a href="installations-completes.html">Chauffage</a><i aria-hidden="true">/</i><a href="chaudieres-pellets.html">Pellets</a><i aria-hidden="true">/</i><a href="climatisation.html">Climatisation</a><i aria-hidden="true">/</i><a href="plomberie-sanitaire.html">Sanitaire</a><i aria-hidden="true">/</i><a href="installations-completes.html">Ventilation</a><i aria-hidden="true">/</i><a href="poeles-pellets.html">Tubage</a><i aria-hidden="true">/</i><a href="panneaux-photovoltaiques.html">Photovoltaïque</a><i aria-hidden="true">/</i><a href="installations-completes.html" tabindex="-1" aria-hidden="true">Chauffage</a><i aria-hidden="true">/</i><a href="chaudieres-pellets.html" tabindex="-1" aria-hidden="true">Pellets</a><i aria-hidden="true">/</i><a href="climatisation.html" tabindex="-1" aria-hidden="true">Climatisation</a><i aria-hidden="true">/</i><a href="plomberie-sanitaire.html" tabindex="-1" aria-hidden="true">Sanitaire</a><i aria-hidden="true">/</i><a href="installations-completes.html" tabindex="-1" aria-hidden="true">Ventilation</a><i aria-hidden="true">/</i><a href="poeles-pellets.html" tabindex="-1" aria-hidden="true">Tubage</a><i aria-hidden="true">/</i><a href="panneaux-photovoltaiques.html" tabindex="-1" aria-hidden="true">Photovoltaïque</a><i aria-hidden="true">/</i></div></nav>
 
   <section class="phrase" data-tuyau>
     <div class="wrap"><p id="phrase">Des solutions énergétiques durables, adaptées à vos besoins, pour un confort optimal et un habitat plus écologique.</p></div>
   </section>
 
-  <section class="horiz" id="metiers">
+  <section class="horiz" id="solutions">
     <div class="tenu">
-      <div class="entete"><b>Nos métiers</b><div class="commandes"><span id="compte">01 / 05</span><button class="fleche" id="prec" type="button" aria-label="Métier précédent">←</button><button class="fleche" id="suiv" type="button" aria-label="Métier suivant">→</button></div></div>
-      <div class="piste" id="piste" tabindex="0" aria-label="Métiers, faites glisser pour en voir plus">
-        <article class="pan"><div class="photo"><img src="../energino-chauffage/pellets.jpg" alt="Chaudière à pellets dans une cave"></div><div><h3>Pellets</h3><p>Chaudières et poêles à pellets : la spécialité d'Energino, avec installation ÖkoFEN et silos de stockage.</p></div></article>
-        <article class="pan"><div class="photo"><img src="../energino-chauffage/gaz1.jpg" alt="Chaudière murale Bosch à Ressaix" loading="lazy"></div><div><h3>Chauffage</h3><p>Du remplacement de votre chaudière à la mise en service, avec des raccords soignés.</p></div></article>
-        <article class="pan"><div class="photo"><img src="../energino-chauffage/clim.jpg" alt="Unité extérieure de climatisation sur un mur en briques" loading="lazy"></div><div><h3>Climatisation</h3><p>Le confort en été comme en hiver, avec une unité posée proprement sur votre façade.</p></div></article>
-        <article class="pan"><div class="photo"><img src="../energino-chauffage/solaire.jpg" alt="Maison avec des panneaux photovoltaïques" loading="lazy"><small>Photo d'illustration</small></div><div><h3>Photovoltaïque</h3><p>Produisez une partie de votre électricité, avec le même interlocuteur que pour votre chauffage.</p></div></article>
-        <article class="pan"><div class="photo"><img src="../energino-chauffage/gaz2.jpg" alt="Raccords en cuivre et vase d'expansion" loading="lazy"></div><div><h3>Sanitaire, ventilation, tubage</h3><p>Le même souci du détail pour l'eau, l'air et les conduits de votre maison.</p></div></article>
+      <div class="entete"><b>Nos solutions</b><div class="commandes"><span id="compte">01 / 06</span><button class="fleche" id="prec" type="button" aria-label="Solution précédente">←</button><button class="fleche" id="suiv" type="button" aria-label="Solution suivante">→</button></div></div>
+      <div class="piste" id="piste" tabindex="0" aria-label="Nos solutions, faites glisser pour en voir plus">
+        <article class="pan"><div class="photo"><img src="photos/chaudieres-pellets-1.webp" width="1400" height="1050" alt="Chaudière ÖkoFEN Pellematic Compact et boiler dans une cave en briques"></div><div><h3>Chaudières à pellets</h3><p>Des chaudières ÖkoFEN et Easypell, dimensionnées pour votre habitation, avec leur système de stockage des pellets.</p><a class="btn" href="chaudieres-pellets.html" aria-label="En savoir plus : Chaudières à pellets">En savoir plus</a></div></article>
+        <article class="pan"><div class="photo"><img src="photos/poeles-pellets-1.webp" width="1050" height="1400" alt="Poêle à pellets noir allumé, sur un parquet clair" loading="lazy"></div><div><h3>Poêles à pellets</h3><p>La flamme, la douceur de la chaleur et un appareil adapté à votre intérieur, conduit de fumée compris.</p><a class="btn" href="poeles-pellets.html" aria-label="En savoir plus : Poêles à pellets">En savoir plus</a></div></article>
+        <article class="pan"><div class="photo"><img src="photos/plomberie-sanitaire-1.webp" width="1400" height="1050" alt="Meuble de salle de bain en bois clair et robinetterie noire murale" loading="lazy"></div><div><h3>Plomberie et sanitaire</h3><p>Douches à l'italienne, baignoires, meubles, robinetterie et WC suspendus, des réseaux jusqu'aux finitions.</p><a class="btn" href="plomberie-sanitaire.html" aria-label="En savoir plus : Plomberie et sanitaire">En savoir plus</a></div></article>
+        <article class="pan"><div class="photo"><img src="photos/climatisation-1.webp" width="1400" height="1050" alt="Unité intérieure noire sur un mur en briques" loading="lazy"></div><div><h3>Climatisation</h3><p>Une climatisation réversible, en mono-split ou multi-split : fraîcheur en été, chauffage en hiver.</p><a class="btn" href="climatisation.html" aria-label="En savoir plus : Climatisation">En savoir plus</a></div></article>
+        <article class="pan"><div class="photo"><img src="photos/installations-completes-1.webp" width="1400" height="1050" alt="Collecteur de chauffage par le sol" loading="lazy"></div><div><h3>Installations complètes</h3><p>Chauffage, sanitaire, eau chaude, ventilation et climatisation : un seul interlocuteur pour tout le chantier.</p><a class="btn" href="installations-completes.html" aria-label="En savoir plus : Installations complètes">En savoir plus</a></div></article>
+        <article class="pan"><div class="photo"><img src="photos/panneaux-photovoltaiques-1.webp" width="1400" height="1050" alt="Panneaux photovoltaïques noirs sur un toit en tuiles" loading="lazy"></div><div><h3>Panneaux photovoltaïques</h3><p>Une installation étudiée selon votre consommation et votre toiture, pour mieux maîtriser vos dépenses.</p><a class="btn" href="panneaux-photovoltaiques.html" aria-label="En savoir plus : Panneaux photovoltaïques">En savoir plus</a></div></article>
       </div>
     </div>
   </section>
@@ -196,37 +232,48 @@ footer .bas{grid-column:1 / -1;border-top:1px solid #33363a;padding-top:14px;fon
   <section class="chantier" data-tuyau>
     <div class="wrap">
       <div>
-        <span class="tag" data-entre>Encore une belle réalisation</span>
-        <h2 data-entre>Performance, confort, fiabilité.</h2>
-        <p data-entre>Une chaudière à pellets et son silo : un chauffage performant, une excellente autonomie et une solution plus respectueuse de l'environnement.</p>
-        <div class="fig">
-          <div data-entre><b><span data-compte="18">18</span> kW</b><span>Chaudière ÖkoFEN ZEROFLAME</span></div>
-          <div data-entre><b><span data-compte="4">4</span> t</b><span>Silo de stockage</span></div>
-        </div>
+        <h2 data-entre>La qualité d'installation, notre signature.</h2>
+        <p data-entre>Des équipements performants, une installation rigoureuse et des finitions soignées. Chaque réalisation reflète le savoir-faire et l'exigence d'ENERGINO.</p>
+        <p class="fort" data-entre>Le souci du détail fait toute la différence.</p>
       </div>
-      <div class="voile" id="voile"><img src="../energino-chauffage/pellets.jpg" alt="Chaudière à pellets installée" loading="lazy"></div>
+      <div class="voile" id="voile"><img src="photos/realisation-1.webp" width="1400" height="1050" alt="Chaudière murale, vase d&#x27;expansion et tuyauterie en cuivre sur un mur en briques" loading="lazy"></div>
     </div>
   </section>
 
   <section class="etapes" data-tuyau>
     <div class="wrap">
-      <span class="tag" data-entre>Comment ça se passe</span>
-      <h2 data-entre>Le souci du travail bien fait.</h2>
+      <h2 data-entre>Notre méthode de travail</h2>
+      <p class="chapo" data-entre>De la conception à la mise en service, une expertise à chaque étape.</p>
       <div class="trois">
-        <div data-entre><b>1</b><h3>L'étude</h3><p>On regarde votre maison et vos besoins, pour une solution adaptée.</p></div>
-        <div data-entre><b>2</b><h3>L'installation</h3><p>Le matériel est posé proprement, jusqu'au dernier raccord.</p></div>
-        <div data-entre><b>3</b><h3>La mise en service</h3><p>Votre installation est lancée et prête à tourner.</p></div>
+        <div data-entre><b>01</b><h3>Étude et conseils personnalisés</h3><p>Nous analysons vos besoins et les caractéristiques de votre habitation afin de vous proposer une solution technique adaptée, accompagnée d'un devis détaillé.</p></div>
+        <div data-entre><b>02</b><h3>Réalisation de votre installation</h3><p>Nous mettons notre savoir-faire au service de votre projet, en privilégiant des équipements de qualité, une mise en œuvre rigoureuse et des finitions soignées.</p></div>
+        <div data-entre><b>03</b><h3>Mise en service et accompagnement</h3><p>Nous procédons aux vérifications et aux réglages nécessaires au bon fonctionnement de votre installation, tout en vous expliquant son utilisation pour vous permettre d'en profiter en toute sérénité.</p></div>
       </div>
     </div>
   </section>
 </main>
 
+<section class="avis" id="avis">
+  <div class="wrap">
+    <span class="tag" data-entre>Témoignages</span>
+    <h2 data-entre>Avis de nos clients</h2>
+    <div class="cartes">
+      <blockquote data-entre><span class="etoiles" role="img" aria-label="5 étoiles sur 5">★★★★★</span><p>Je recommande vivement cet excellent chauffagiste pour la qualité de son travail et son grand professionnalisme. [...]</p><p>Tout a été réalisé avec beaucoup de soin, de sérieux et de compétence. Le travail est propre, soigné et conforme à mes attentes. Il a su me conseiller, répondre à mes questions et trouver les meilleures solutions pour mon installation.</p><footer>Luca Francesco<small>Avis Google</small></footer></blockquote>
+      <blockquote data-entre><span class="etoiles" role="img" aria-label="5 étoiles sur 5">★★★★★</span><p>L'entreprise Energino est venue remplacer notre ancienne installation de chauffage central par une nouvelle installation dernier cri. [...] Travail soigné réalisé par le patron, tout est fait proprement, très à l'écoute du client pour le meilleur choix pour un confort optimal. Nous sommes passés de l'âge de glace à l'an 2026. Trêve de plaisanterie, je recommande vivement cette société. Le top du top.</p><footer>Marie-Laurence Carion<small>Avis Google</small></footer></blockquote>
+      <blockquote data-entre><span class="etoiles" role="img" aria-label="5 étoiles sur 5">★★★★★</span><p>Très bonne expérience pour l'installation d'une chaudière à pellet ainsi que le tubage d'un poêle à pellet et son entretien.</p><p>Réactif, répond à toutes les questions, travail propre et soigné.</p><footer>Nathan Haezebrouck<small>Avis Google</small></footer></blockquote>
+    </div>
+    <a class="btn clair" href="https://www.google.com/maps/search/?api=1&amp;query=Energino%20chauffage%20Binche" target="_blank" rel="noopener">Lire tous les avis sur Google</a>
+  </div>
+</section>
+
 <section class="contact" id="contact">
   <div class="wrap">
     <div>
       <span class="tag" data-entre>Contact</span>
-      <h2 data-entre>Parlons de votre projet.</h2>
-      <div class="note" data-entre><b data-note="5">5,0</b><span>sur Google,<br>d'après 83 avis</span></div>
+      <h2 data-entre>Donnons vie à votre projet.</h2>
+      <p class="amorce" data-entre>Vous envisagez une nouvelle installation ou une rénovation ? Faites-nous part de vos besoins. Nous vous accompagnons avec des conseils personnalisés et des solutions adaptées à votre habitation.</p>
+      <h3 class="ref" data-entre>La satisfaction de nos clients, notre plus belle référence.</h3>
+      <a class="note" data-entre href="https://www.google.com/maps/search/?api=1&amp;query=Energino%20chauffage%20Binche" target="_blank" rel="noopener"><b><span data-note="5">5</span>/5</b><span><span class="etoiles" role="img" aria-label="5 étoiles sur 5">★★★★★</span><br><u>sur Google, 87 avis</u></span></a>
       <div class="lignes" data-entre>
         <a href="tel:+32499356398">0499 35 63 98</a>
         <a href="mailto:energino89@gmail.com">energino89@gmail.com</a>
@@ -234,10 +281,10 @@ footer .bas{grid-column:1 / -1;border-top:1px solid #33363a;padding-top:14px;fon
       </div>
     </div>
     <form data-web3 data-entre>
-      <h3>Demander un devis</h3>
+      <h3>Demander un devis personnalisé</h3>
       <label>Nom et prénom<input name="nom" autocomplete="name" required></label>
       <label>Téléphone<input name="tel" type="tel" autocomplete="tel" required></label>
-      <label>Votre projet<select name="projet"><option>Chaudière ou poêle à pellets</option><option>Chauffage</option><option>Climatisation</option><option>Panneaux photovoltaïques</option><option>Sanitaire, ventilation ou tubage</option></select></label>
+      <label>Votre projet<select name="projet"><option>Chaudières à pellets</option><option>Poêles à pellets</option><option>Plomberie et sanitaire</option><option>Climatisation</option><option>Installations complètes</option><option>Panneaux photovoltaïques</option><option>Autre projet</option></select></label>
       <label>Quelques mots<textarea name="message" rows="3"></textarea></label>
       <button class="btn" type="submit">Envoyer ma demande</button>
       <p class="ok" role="status" hidden></p>
@@ -249,7 +296,7 @@ footer .bas{grid-column:1 / -1;border-top:1px solid #33363a;padding-top:14px;fon
   <div class="wrap">
     <div><b>Energino Chauffage</b><p>Installateur à Binche et environs, du lundi au samedi.</p></div>
     <div><h3>Contact</h3><a href="tel:+32499356398">0499 35 63 98</a><a href="mailto:energino89@gmail.com">energino89@gmail.com</a><a href="https://www.facebook.com/people/Energino-chauffage/100087146265018/" target="_blank" rel="noopener">Facebook</a></div>
-    <div><h3>La page</h3><a href="#metiers">Nos métiers</a><a href="#contact">Demander un devis</a></div>
+    <div><h3>Nos solutions</h3><a href="chaudieres-pellets.html">Chaudières à pellets</a><a href="poeles-pellets.html">Poêles à pellets</a><a href="plomberie-sanitaire.html">Plomberie et sanitaire</a><a href="climatisation.html">Climatisation</a><a href="installations-completes.html">Installations complètes</a><a href="panneaux-photovoltaiques.html">Panneaux photovoltaïques</a></div>
     <p class="bas">© <span id="y"></span> Energino Chauffage</p>
   </div>
 </footer>
@@ -258,8 +305,14 @@ footer .bas{grid-column:1 / -1;border-top:1px solid #33363a;padding-top:14px;fon
 document.querySelectorAll('form[data-web3]').forEach(f=>f.addEventListener('submit',e=>{
   e.preventDefault();const ok=f.querySelector('.ok');ok.textContent="Ceci est une maquette : le formulaire sera relié à votre boîte e-mail à la mise en ligne.";ok.hidden=false;
 }));
+/* Le menu se ferme au clic ailleurs et avec Échap */
+(function(){const m=document.getElementById('menu');
+  document.addEventListener('click',e=>{if(!m.contains(e.target))m.open=false});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.open){m.open=false;m.querySelector('summary').focus()}});
+  addEventListener('pageshow',()=>{m.open=false});
+})();
 document.getElementById('y').textContent=new Date().getFullYear();
-/* Glissement des métiers : doigt, souris, flèches et clavier */
+/* Glissement des solutions : doigt, souris, flèches et clavier */
 (function(){
   const piste=document.getElementById('piste'),pans=[...piste.children],compte=document.getElementById('compte'),prec=document.getElementById('prec'),suiv=document.getElementById('suiv');
   const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -278,13 +331,13 @@ document.getElementById('y').textContent=new Date().getFullYear();
   };
   const maj=()=>{const i=actuel();compte.textContent='0'+(i+1)+' / 0'+pans.length;prec.disabled=piste.scrollLeft<4;suiv.disabled=piste.scrollLeft>=piste.scrollWidth-piste.clientWidth-4};
   piste.addEventListener('scroll',maj,{passive:true});addEventListener('resize',maj);maj();
-  /* Plusieurs clics rapides avancent chacun d'un métier, même pendant le glissement */
+  /* Plusieurs clics rapides avancent chacun d'une solution, même pendant le glissement */
   let cible=null,minuteur;
   const pas=d=>{const k=Math.max(0,Math.min(pans.length-1,(cible===null?actuel():cible)+d));cible=k;clearTimeout(minuteur);minuteur=setTimeout(()=>{cible=null},900);aller(k)};
   prec.onclick=()=>pas(-1);suiv.onclick=()=>pas(1);
   piste.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();pas(1)}if(e.key==='ArrowLeft'){e.preventDefault();pas(-1)}});
   let x0=null,s0=0;
-  piste.addEventListener('pointerdown',e=>{stop();if(e.pointerType!=='mouse')return;x0=e.clientX;s0=piste.scrollLeft;piste.classList.add('prise');piste.setPointerCapture(e.pointerId)});
+  piste.addEventListener('pointerdown',e=>{stop();if(e.pointerType!=='mouse'||e.target.closest('a'))return;x0=e.clientX;s0=piste.scrollLeft;piste.classList.add('prise');piste.setPointerCapture(e.pointerId)});
   piste.addEventListener('pointermove',e=>{if(x0===null)return;piste.scrollLeft=s0-(e.clientX-x0)});
   const lache=e=>{if(x0===null)return;const v=x0-e.clientX,i=actuel();x0=null;piste.classList.remove('prise');aller(Math.abs(v)>60&&i===actuel()?i:actuel())};
   piste.addEventListener('pointerup',lache);piste.addEventListener('pointercancel',lache);
@@ -308,14 +361,13 @@ document.getElementById('y').textContent=new Date().getFullYear();
   animate(flamme,{scale:[0,1],opacity:[0,1]},{type:'spring',bounce:.5,duration:1,delay:.55}).then(()=>{
     animate(flamme,{scaleY:[1,1.07,.97,1.04,1],scaleX:[1,.96,1.03,.98,1]},{duration:1.5,repeat:Infinity,ease:'easeInOut'});
   });
-  /* La camionnette arrive de la droite */
-  animate('.van',{x:['70vw','0vw']},{type:'spring',bounce:.18,duration:1.5,delay:.5});
-  animate('.texte > *',{opacity:[0,1],y:[24,0]},{duration:.7,ease:doux,delay:stagger(.1,{startDelay:.7})});
-  /* Au défilement, la camionnette repart vers la gauche */
-  scroll(animate('.van img',{x:['0%','-6%'],scale:[1.14,1.14]},{ease:'linear'}),{target:$('.hero'),offset:['start start','end start']});
+  animate('.sous h1, .texte > *',{opacity:[0,1],y:[24,0]},{duration:.7,ease:doux,delay:stagger(.1,{startDelay:.7})});
 
   /* Le ruban tourne en continu */
-  animate('#pis',{x:['0%','-50%']},{duration:26,repeat:Infinity,ease:'linear'});
+  const tourne=animate('#pis',{x:['0%','-50%']},{duration:26,repeat:Infinity,ease:'linear'}),ruban=$('.ruban');
+  /* Il s'arrête sous la souris ou au clavier, pour cliquer facilement */
+  ruban.addEventListener('mouseenter',()=>tourne.pause());ruban.addEventListener('mouseleave',()=>tourne.play());
+  ruban.addEventListener('focusin',()=>tourne.pause());ruban.addEventListener('focusout',()=>tourne.play());
 
   /* La phrase s'allume mot après mot */
   const ph=$('#phrase'),mots=ph.textContent.trim().split(/\s+/);
@@ -340,10 +392,9 @@ document.getElementById('y').textContent=new Date().getFullYear();
     animate(v.firstElementChild,{scale:[1.25,1]},{duration:1.5,ease:doux});
   },{amount:.25});
 
-  /* Les chiffres comptent */
-  $$('[data-compte]').forEach(el=>{const n=+el.dataset.compte;inView(el,()=>{animate(0,n,{duration:1.4,ease:doux,onUpdate:x=>{el.textContent=Math.round(x)}})},{amount:.6})});
+  /* La note Google compte */
   const note=$('[data-note]');
-  inView(note,()=>{animate(0,5,{duration:1.4,ease:doux,onUpdate:x=>{note.textContent=x.toFixed(1).replace('.',',')}})},{amount:.6});
+  inView(note,()=>{animate(0,5,{duration:1.4,ease:doux,onUpdate:x=>{note.textContent=Math.round(x)}})},{amount:.6});
 
   /* Le tuyau de cuivre se dessine au défilement, en passant par les gouttières */
   const page=$('#page'),svg=$('#tuyau'),cuivre=$('#cuivre');
