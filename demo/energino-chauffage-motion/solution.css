@@ -47,6 +47,9 @@ h2{font-size:clamp(32px,4.2vw,60px)}
 .texte p{margin:16px 0 0;color:#45484c}
 .accroche{position:sticky;top:80px}
 .accroche p{font-size:18.5px}
+.accroche .voir{font-size:16px;font-weight:600}
+.texte a{color:var(--cuivre-t);text-decoration:underline;text-underline-offset:3px}
+.texte a:hover{color:var(--encre)}
 .blocs{display:grid;gap:34px}
 .blocs > div{border-top:5px solid var(--cuivre);padding-top:18px}
 .blocs h3{font-size:clamp(24px,2.4vw,32px);line-height:1.12}
