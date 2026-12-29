@@ -90,12 +90,17 @@ section,.hero,.ruban{position:relative;z-index:1}
 .piste.prise{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .piste.glisse{scroll-snap-type:none}
 .piste img{-webkit-user-drag:none;user-select:none}
-.pan{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(16px,3vw,44px);align-items:center;flex:none;width:min(1000px,calc(100% - 56px));scroll-snap-align:start}
+.pan{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(16px,3vw,44px);align-items:center;flex:none;width:min(1000px,calc(100% - 56px));scroll-snap-align:start}
 .photo{position:relative;overflow:hidden;aspect-ratio:4/3;background:#2a2d31;border-radius:22px}
 .photo img{width:116%;max-width:none;height:100%;object-fit:cover}
 .photo small{position:absolute;left:12px;bottom:12px;background:var(--papier);color:var(--encre);padding:3px 10px;font-size:13px;border-radius:99px}
 .pan h3{font-size:clamp(34px,4.3vw,62px);overflow-wrap:break-word}
 .pan .btn{margin-top:22px}
+/* Le lien couvre toute la carte */
+.pan .btn::after{content:"";position:absolute;inset:0;z-index:2}
+.pan .btn:hover{transform:none}
+.pan:hover h3{color:var(--feu)}
+.pan h3{transition:color .2s}
 .pan p{margin:14px 0 0;color:#d6d3cc;font-size:clamp(16px,1.4vw,18px)}
 
 .chantier{padding:clamp(90px,12vw,170px) 0}
@@ -336,10 +341,17 @@ document.getElementById('y').textContent=new Date().getFullYear();
   const pas=d=>{const k=Math.max(0,Math.min(pans.length-1,(cible===null?actuel():cible)+d));cible=k;clearTimeout(minuteur);minuteur=setTimeout(()=>{cible=null},900);aller(k)};
   prec.onclick=()=>pas(-1);suiv.onclick=()=>pas(1);
   piste.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();pas(1)}if(e.key==='ArrowLeft'){e.preventDefault();pas(-1)}});
-  let x0=null,s0=0;
-  piste.addEventListener('pointerdown',e=>{stop();if(e.pointerType!=='mouse'||e.target.closest('a'))return;x0=e.clientX;s0=piste.scrollLeft;piste.classList.add('prise');piste.setPointerCapture(e.pointerId)});
-  piste.addEventListener('pointermove',e=>{if(x0===null)return;piste.scrollLeft=s0-(e.clientX-x0)});
-  const lache=e=>{if(x0===null)return;const v=x0-e.clientX,i=actuel();x0=null;piste.classList.remove('prise');aller(Math.abs(v)>60&&i===actuel()?i:actuel())};
+  /* Un clic ouvre la page de la solution, un glissement à la souris fait défiler */
+  let x0=null,s0=0,tire=false;
+  piste.addEventListener('pointerdown',e=>{stop();tire=false;if(e.pointerType!=='mouse'||e.button!==0)return;x0=e.clientX;s0=piste.scrollLeft});
+  piste.addEventListener('pointermove',e=>{
+    if(x0===null)return;
+    if(!tire){if(!e.buttons){x0=null;return}if(Math.abs(e.clientX-x0)<7)return;tire=true;piste.classList.add('prise');piste.setPointerCapture(e.pointerId)}
+    piste.scrollLeft=s0-(e.clientX-x0);
+  });
+  const lache=()=>{if(x0===null)return;x0=null;if(!tire)return;piste.classList.remove('prise');aller(actuel())};
+  piste.addEventListener('click',e=>{if(tire){e.preventDefault();e.stopPropagation();tire=false}},true);
+  piste.addEventListener('dragstart',e=>e.preventDefault());
   piste.addEventListener('pointerup',lache);piste.addEventListener('pointercancel',lache);
 })();
 </script>
